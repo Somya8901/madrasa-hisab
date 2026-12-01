@@ -331,6 +331,7 @@ function vHome(){
   const allDue=studs.reduce((a,s)=>{const d=acct(s).due;return a+(d>0?d:0)},0);
   let h='';
   if(!studs.length&&!S.entries.length)h+='<div class="card"><div class="empty"><b>আসসালামু আলাইকুম!</b>এখনো কোনো তথ্য নেই। প্রথমে ছাত্রদের নাম যোগ করুন।<div class="btns"><button class="btn" data-act="addStu">ছাত্র যোগ করুন</button></div><div class="btns"><button class="btn sec" data-act="sample">নমুনা তথ্য দিয়ে দেখুন</button></div></div></div>';
+  {const sc=sampleCount();if(sc.st||sc.en)h+='<button class="warn" style="width:100%;text-align:start" data-act="rmSample"><span>খাতায় নমুনা (পরীক্ষার) তথ্য আছে। <b>এখানে চাপুন, মুছে ফেলুন</b>, তারপর আসল ছাত্র যোগ করুন।</span></button>'}
   const lb=S.settings.lastBackup;if(studs.length&&(!lb||Date.now()-lb>30*864e5))h+='<button class="warn" style="width:100%;text-align:start" data-act="backup"><span>অনেক দিন ব্যাকআপ নেওয়া হয়নি। <b>এখনই ব্যাকআপ নিন</b>, যাতে ফোন হারালেও হিসাব থাকে।</span></button>';
   h+='<div class="hero pat"><div class="lbl">ক্যাশে আছে (মোট আয় − মোট ব্যয়)</div><div class="big">'+money(cash())+'</div><div class="row"><span>ছাত্র '+bn(studs.filter(s=>!s.end||s.end>=curM()).length)+' জন</span><span>মোট বকেয়া '+money(allDue)+'</span>'+syncChip()+'</div></div>';
   h+=mbar(selM,'selM');
@@ -518,7 +519,9 @@ function vSettings(){
   h+='<h2>তালিকা সাজান</h2><div class="card"><form id="fLists"><label class="f"><span>জামাত (প্রতি লাইনে একটি)</span><textarea class="inp" name="classes">'+esc(st.classes.join('\n'))+'</textarea></label><label class="f"><span>আয়ের খাত</span><textarea class="inp" name="inCats">'+esc(st.inCats.join('\n'))+'</textarea></label><label class="f"><span>ব্যয়ের খাত</span><textarea class="inp" name="outCats">'+esc(st.outCats.join('\n'))+'</textarea></label><button class="btn full">সংরক্ষণ</button></form></div>';
   const trash=S.students.filter(x=>x.del).length+S.payments.filter(x=>x.del).length+S.entries.filter(x=>x.del).length;
   h+='<h2>অন্যান্য</h2><div class="list"><button class="it" data-act="trash"><span class="tx"><span class="t1" style="display:block">মুছে ফেলা তালিকা</span><span class="t2" style="display:block">'+bn(trash)+'টি — এখান থেকে ফেরত আনা যায়</span></span></button><button class="it" data-act="logs"><span class="tx"><span class="t1" style="display:block">পরিবর্তনের রেকর্ড</span><span class="t2" style="display:block">কখন কী লেখা বা বদলানো হয়েছে</span></span></button></div>';
-  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.১'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
+  const sc=sampleCount();if(sc.st||sc.en)h+='<h2>নমুনা তথ্য</h2><div class="card"><div class="hint" style="margin:0 0 10px">পরীক্ষার জন্য যোগ করা '+bn(sc.st)+' জন নমুনা ছাত্র আর '+bn(sc.en)+'টি নমুনা আয়-ব্যয় খাতায় আছে।</div><button class="btn full" data-act="rmSample">নমুনা তথ্য মুছে ফেলুন</button></div>';
+  h+='<div class="btns"><button class="btn sec full" style="color:var(--red)" data-act="resetAll">সব হিসাব মুছে নতুন করে শুরু</button></div>';
+  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.২'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
   return h+'</main>';
 }
 function vTrash(){const items=[];for(const s of S.students)if(s.del)items.push({k:'s',id:s.id,t:'ছাত্র: '+s.name,d:s.delAt});for(const p of S.payments)if(p.del)items.push({k:'p',id:p.id,t:'রসিদ '+bn(p.rno)+': '+stuName(p.sid)+' '+money(p.amount),d:p.delAt});for(const e of S.entries)if(e.del)items.push({k:'e',id:e.id,t:(e.type==='in'?'আয়: ':'ব্যয়: ')+e.cat+' '+money(e.amount),d:e.delAt});
@@ -540,12 +543,25 @@ $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   const sec=S.sec,sy=S.sync;S=Object.assign(blank(),d);S.sec=sec;S.sync=sy||{dirty:false};delete S.app;delete S.exported;log('ব্যাকআপ থেকে তথ্য ফেরত আনা হয়েছে');save(true);render();refreshPage();toast('তথ্য ফেরত আনা হয়েছে')}catch(_){toast('এটা সঠিক ব্যাকআপ ফাইল না')}};
 
 /* ---------- নমুনা ---------- */
+const SAMPLE_STU=[['আব্দুল্লাহ আল মামুন','মো. রফিকুল ইসলাম'],['মুহাম্মাদ ইউসুফ','আব্দুর রহিম'],['আব্দুর রহমান','নূরুল হক'],['হাসান মাহমুদ','আবুল কাশেম'],['ওমর ফারুক','জসিম উদ্দিন'],['আনাস বিন মালেক','শফিকুল আলম'],['তানভীর আহমদ','আলী আকবর'],['ইয়াসিন আরাফাত','মো. সেলিম'],['সাইফুল্লাহ','আব্দুল জব্বার'],['জুবায়ের হোসাইন','হাবিবুর রহমান']];
+const SAMPLE_ENT=[['মাসিক দান','হাজী আব্দুল করিম'],['এককালীন দান','এলাকাবাসী'],['উস্তাদদের বেতন','৪ জন উস্তাদ'],['বাজার ও খোরাকি','চাল, ডাল, তেল'],['বিদ্যুৎ বিল',''],['যাকাত','মো. আজিজুল হক']];
+const isSampleStu=s=>s.sample||SAMPLE_STU.some(x=>x[0]===s.name&&x[1]===s.father);
+const isSampleEnt=e=>e.sample||SAMPLE_ENT.some(x=>x[0]===e.cat&&x[1]===(e.note||''));
+function sampleCount(){const ids=new Set(S.students.filter(isSampleStu).map(s=>s.id));return {st:ids.size,py:S.payments.filter(p=>ids.has(p.sid)).length,en:S.entries.filter(isSampleEnt).length,ids}}
+async function removeSample(){const c=sampleCount();if(!c.st&&!c.en)return toast('কোনো নমুনা তথ্য নেই');
+  if(!(await ask('নমুনা তথ্য মুছে ফেলবেন? '+bn(c.st)+' জন নমুনা ছাত্র, তাদের '+bn(c.py)+'টি রসিদ আর '+bn(c.en)+'টি নমুনা আয়-ব্যয় মুছে যাবে। আপনার নিজের লেখা তথ্য থাকবে।','হ্যাঁ, মুছুন',true)))return;
+  S.students=S.students.filter(s=>!c.ids.has(s.id));S.payments=S.payments.filter(p=>!c.ids.has(p.sid));S.entries=S.entries.filter(e=>!isSampleEnt(e));
+  if(!S.payments.length)S.settings.rseq=0;log('নমুনা তথ্য মুছে ফেলা হয়েছে');save(true);refreshPage();render();toast('নমুনা তথ্য মুছে ফেলা হয়েছে')}
+async function resetAll(){if(!(await ask('সাবধান! সব ছাত্র, সব রসিদ আর সব আয়-ব্যয় মুছে যাবে। মাদ্রাসার নাম, PIN আর লগইন থাকবে। অনলাইন ব্যাকআপ চালু থাকলে সার্ভারের হিসাবও মুছে যাবে।','পরের ধাপ',true)))return;
+  if(!(await ask('আবার নিশ্চিত হচ্ছি: সত্যিই সব হিসাব মুছে একদম নতুন করে শুরু করবেন? এটা আর ফেরত আনা যাবে না।','হ্যাঁ, সব মুছুন',true)))return;
+  S.students=[];S.payments=[];S.entries=[];S.settings.rseq=0;S.log=[];log('সব হিসাব মুছে নতুন করে শুরু');save(true);closePage();render();toast('সব মুছে নতুন খাতা শুরু হয়েছে')}
+
 const clampD=d=>d>todayISO()?todayISO():d;
 function sample(){const cm=curM(),st=addM(cm,-5);const N=[['আব্দুল্লাহ আল মামুন','মো. রফিকুল ইসলাম','হিফজ',800,1500],['মুহাম্মাদ ইউসুফ','আব্দুর রহিম','হিফজ',800,1500],['আব্দুর রহমান','নূরুল হক','মিজান',500,1500],['হাসান মাহমুদ','আবুল কাশেম','মিজান',500,0],['ওমর ফারুক','জসিম উদ্দিন','নাহবেমীর',600,1500],['আনাস বিন মালেক','শফিকুল আলম','নাজেরা',300,0],['তানভীর আহমদ','আলী আকবর','নূরানী',250,0],['ইয়াসিন আরাফাত','মো. সেলিম','হেদায়াতুন্নাহু',700,1500],['সাইফুল্লাহ','আব্দুল জব্বার','কাফিয়া',700,1500],['জুবায়ের হোসাইন','হাবিবুর রহমান','জালালাইন',900,1500]];
-  N.forEach((n,i)=>{const s={id:uid(),roll:i+1,name:n[0],father:n[1],cls:n[2],phone:'017'+String(10000000+i*731117).slice(0,8),addr:'',start:st,end:null,lillah:i===5,fees:[{from:st,fee:n[3],food:n[4]}],ts:Date.now()+i};S.students.push(s);
-    const k=[6,5,4,6,3,0,6,2,5,6][i];for(let j=0;j<k&&j<6;j++){const m=addM(st,j);S.settings.rseq++;S.payments.push({id:uid(),sid:s.id,amount:n[3]+n[4],date:clampD(m+'-'+pad2(3+((i+j)%20))),note:'',rno:S.settings.rseq,ts:Date.now()+i*10+j})}});
-  for(let j=0;j<6;j++){const m=addM(st,j);[['in','মাসিক দান',8000,'হাজী আব্দুল করিম'],['in','এককালীন দান',j%2?10000:5000,'এলাকাবাসী'],['out','উস্তাদদের বেতন',12000,'৪ জন উস্তাদ'],['out','বাজার ও খোরাকি',6500,'চাল, ডাল, তেল'],['out','বিদ্যুৎ বিল',1800,'']].forEach((x,q)=>S.entries.push({id:uid(),type:x[0],cat:x[1],amount:x[2],note:x[3],date:clampD(m+'-'+pad2(5+q*4)),ts:Date.now()+j*10+q}))}
-  S.entries.push({id:uid(),type:'in',cat:'যাকাত',amount:20000,note:'মো. আজিজুল হক',date:addM(cm,-2)+'-12',ts:Date.now()});
+  N.forEach((n,i)=>{const s={id:uid(),roll:i+1,name:n[0],father:n[1],cls:n[2],phone:'017'+String(10000000+i*731117).slice(0,8),addr:'',start:st,end:null,lillah:i===5,fees:[{from:st,fee:n[3],food:n[4]}],ts:Date.now()+i,sample:1};S.students.push(s);
+    const k=[6,5,4,6,3,0,6,2,5,6][i];for(let j=0;j<k&&j<6;j++){const m=addM(st,j);S.settings.rseq++;S.payments.push({id:uid(),sid:s.id,amount:n[3]+n[4],date:clampD(m+'-'+pad2(3+((i+j)%20))),note:'',rno:S.settings.rseq,ts:Date.now()+i*10+j,sample:1})}});
+  for(let j=0;j<6;j++){const m=addM(st,j);[['in','মাসিক দান',8000,'হাজী আব্দুল করিম'],['in','এককালীন দান',j%2?10000:5000,'এলাকাবাসী'],['out','উস্তাদদের বেতন',12000,'৪ জন উস্তাদ'],['out','বাজার ও খোরাকি',6500,'চাল, ডাল, তেল'],['out','বিদ্যুৎ বিল',1800,'']].forEach((x,q)=>S.entries.push({id:uid(),type:x[0],cat:x[1],amount:x[2],note:x[3],date:clampD(m+'-'+pad2(5+q*4)),ts:Date.now()+j*10+q,sample:1}))}
+  S.entries.push({id:uid(),type:'in',cat:'যাকাত',amount:20000,note:'মো. আজিজুল হক',date:addM(cm,-2)+'-12',ts:Date.now(),sample:1});
   log('নমুনা তথ্য যোগ করা হয়েছে');save();render();toast('নমুনা তথ্য যোগ হয়েছে')}
 
 
@@ -713,6 +729,8 @@ document.addEventListener('click',async e=>{
     case 'syncNow':syncCheck(true);break;
     case 'cloudRestore':cloudRestore();break;
     case 'cloudLogout':cloudLogout();break;
+    case 'rmSample':removeSample();break;
+    case 'resetAll':resetAll();break;
     case 'sample':if(await ask('কিছু নমুনা ছাত্র আর হিসাব যোগ করব? পরে চাইলে এগুলো মুছে দিতে পারবেন।','যোগ করুন'))sample();break;
   }
 });
