@@ -1,5 +1,5 @@
 // মাদ্রাসা হিসাব — অফলাইন সহায়ক (Service Worker)
-const V = 'madrasa-hisab-v1';
+const V = 'madrasa-hisab-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -14,8 +14,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // বাংলা ফন্ট: একবার নেট থেকে আনলে পরে অফলাইনেও থাকবে
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+  // বাংলা ফন্ট ও Firebase-এর ফাইল: একবার নেট থেকে আনলে পরে অফলাইনেও থাকবে
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' || (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/'))) {
     e.respondWith(caches.open(V).then(async c => {
       const hit = await c.match(req);
       if (hit) return hit;
