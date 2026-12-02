@@ -157,6 +157,16 @@ textarea.inp{height:auto;min-height:110px;padding:10px 12px;line-height:1.5}
 #lock .box .inp{background:#f3f5f4;color:#10201a;border-color:#dfe6e2}
 .code{font-size:28px;font-weight:700;letter-spacing:3px;text-align:center;background:#f3f5f4;border-radius:12px;padding:12px;margin:10px 0;font-family:ui-monospace,monospace;color:#0b4d3b}
 .hide{display:none!important}
+/* calendar & help */
+.today{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px 12px 12px 16px;margin-bottom:12px}
+.today .tx{flex:1;line-height:1.35}.today .t1{font-weight:700;font-size:16px}.today .t2{color:var(--gold);font-weight:600;font-size:15px}
+.today .ib{background:var(--bg);color:var(--g2)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .h{text-align:center;font-size:12.5px;color:var(--mut);padding:4px 0;font-weight:600}
+.cal .d{border-radius:10px;padding:6px 2px;text-align:center;background:var(--card);min-height:52px;line-height:1.15}
+.cal .d b{display:block;font-size:17px}.cal .d small{display:block;font-size:12px;color:var(--gold);font-weight:600;margin-top:3px}
+.cal .d.fri b{color:var(--g2)}.cal .d.tod{outline:2px solid var(--g2);background:var(--grnbg)}.cal .d.e{background:none}
+.cal .d small.m1{color:#fff;background:var(--gold);border-radius:6px;padding:0 3px;display:inline-block}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important;color:#000;background:#fff;padding:0}#printArea .rcpt,#printArea .card,#printArea .list{box-shadow:none;border:1px solid #ccc;background:#fff}}
 #printArea{display:none}
 </style>
@@ -204,6 +214,7 @@ textarea.inp{height:auto;min-height:110px;padding:10px 12px;line-height:1.5}
 <symbol id="i-out" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
 <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
 <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4.5v-6.5A1.5 1.5 0 0 1 6 9h12a1.5 1.5 0 0 1 1.5 1.5V17H17"/><rect x="7" y="14" width="10" height="7"/></symbol>
 <symbol id="i-star" viewBox="0 0 48 48"><path d="M24 4l5.5 11.2L42 13l-4 11 4 11-12.5-2.2L24 44l-5.5-11.2L6 35l4-11-4-11 12.5 2.2z" stroke="#c9a24a" stroke-width="2"/><path d="M15 22c3-1.6 6-1.6 9 0 3-1.6 6-1.6 9 0v9c-3-1.6-6-1.6-9 0-3-1.6-6-1.6-9 0z" stroke="#fff" stroke-width="2"/><path d="M24 22v9" stroke="#fff" stroke-width="2"/></symbol>
 </svg>
@@ -335,6 +346,7 @@ function vHome(){
   {const sc=sampleCount();if(sc.st||sc.en)h+='<button class="warn" style="width:100%;text-align:start" data-act="rmSample"><span>খাতায় নমুনা (পরীক্ষার) তথ্য আছে। <b>এখানে চাপুন, মুছে ফেলুন</b>, তারপর আসল ছাত্র যোগ করুন।</span></button>'}
   const lb=S.settings.lastBackup;if(studs.length&&(!lb||Date.now()-lb>7*864e5))h+='<button class="warn" style="width:100%;text-align:start" data-act="backupDrive"><span>এক সপ্তাহ ব্যাকআপ নেওয়া হয়নি। <b>এখানে চেপে Google Drive-এ পাঠান</b>, যাতে ফোন হারালেও হিসাব থাকে।</span></button>';
   h+='<div class="hero pat"><div class="lbl">ক্যাশে আছে (মোট আয় − মোট ব্যয়)</div><div class="big">'+money(cash())+'</div><div class="row"><span>ছাত্র '+bn(studs.filter(s=>!s.end||s.end>=curM()).length)+' জন</span><span>মোট বকেয়া '+money(allDue)+'</span>'+syncChip()+'</div></div>';
+  {const td=todayISO();h+='<div class="today"><div class="tx"><div class="t1">'+wday(td)+', '+dLabel(td)+'</div><div class="t2">'+hLabel(td)+'</div></div><button class="ib" data-act="cal" aria-label="ক্যালেন্ডার"><svg class="i"><use href="#i-cal"/></svg></button></div>'}
   h+=mbar(selM,'selM');
   h+='<div class="grid2"><div class="stat gr"><div class="l">এ মাসের মোট আয়</div><div class="v">'+money(t.inc)+'</div></div><div class="stat r"><div class="l">এ মাসের ব্যয়</div><div class="v">'+money(t.out)+'</div></div>'+
      '<div class="stat"><div class="l">বেতন আদায়</div><div class="v">'+money(t.fee)+'</div></div><button class="stat r" data-act="unpaidList"><div class="l">বেতন দেয়নি ›</div><div class="v">'+bn(unpaid.length)+' জন</div></button></div>';
@@ -443,7 +455,7 @@ function payForm(sid){
 }
 function rcptHTML(p){const s=S.students.find(x=>x.id===p.sid)||{name:'(মুছে ফেলা)',roll:'',cls:''};
   return '<div class="rcpt"><div class="rh"><b>'+esc(S.settings.name||'মাদ্রাসা')+'</b>'+(S.settings.address?'<span style="font-size:13.5px">'+esc(S.settings.address)+'</span>':'')+'<div style="font-size:14px;margin-top:4px">বেতন জমার রসিদ</div></div>'+
-  [['রসিদ নং',bn(p.rno)],['তারিখ',dLabel(p.date)],['ছাত্র',s.name],['রোল ও জামাত',bn(s.roll)+' · '+s.cls],['যে মাসের',coverText(p.id,p.sid)||'—'],p.note?['মন্তব্য',p.note]:null].filter(Boolean).map(r=>'<div class="kv"><span>'+r[0]+'</span><b style="white-space:normal;text-align:end">'+esc(r[1])+'</b></div>').join('')+
+  [['রসিদ নং',bn(p.rno)],['তারিখ',dLabel(p.date)],['হিজরি',hLabel(p.date)],['ছাত্র',s.name],['রোল ও জামাত',bn(s.roll)+' · '+s.cls],['যে মাসের',coverText(p.id,p.sid)||'—'],p.note?['মন্তব্য',p.note]:null].filter(Boolean).map(r=>'<div class="kv"><span>'+r[0]+'</span><b style="white-space:normal;text-align:end">'+esc(r[1])+'</b></div>').join('')+
   '<div class="tot">'+money(p.amount)+'</div><div style="text-align:center;font-size:13px;color:var(--mut)">জাযাকাল্লাহ খাইরান</div></div>'}
 function showRcpt(pid){const p=S.payments.find(x=>x.id===pid);if(!p)return;const s=S.students.find(x=>x.id===p.sid);
   let h='<h3>রসিদ</h3>'+rcptHTML(p)+'<div class="btns"><button class="btn sec" data-act="printRcpt" data-id="'+pid+'"><svg class="i"><use href="#i-print"/></svg>প্রিন্ট</button>'+(s&&s.phone?'<a class="btn sec" style="text-decoration:none" href="'+smsLink(s.phone,'আসসালামু আলাইকুম। '+(S.settings.name||'মাদ্রাসা')+': '+s.name+'-এর '+(coverText(p.id,p.sid)||'')+' বাবদ '+money(p.amount)+' জমা হয়েছে (রসিদ নং '+bn(p.rno)+')। জাযাকাল্লাহ খাইরান।')+'"><svg class="i"><use href="#i-msg"/></svg>SMS</a>':'')+'</div>'+
@@ -513,16 +525,16 @@ function dueText(m){const studs=liveStu();const rows=(m?studs.filter(s=>activeIn
 function vSettings(){
   const st=S.settings;
   let h=pageHead('সেটিংস')+'<main>';
-  h+='<h2>মাদ্রাসার তথ্য</h2><div class="card"><form id="fSet"><label class="f"><span>মাদ্রাসার নাম</span><input class="inp" name="name" value="'+esc(st.name)+'"></label><label class="f"><span>ঠিকানা</span><input class="inp" name="address" value="'+esc(st.address)+'"></label><label class="f"><span>কত মিনিট কিছু না করলে লক হবে</span><select class="inp" name="autoLock">'+[1,3,5,10,30].map(n=>'<option value="'+n+'" '+(+st.autoLock===n?'selected':'')+'>'+bn(n)+' মিনিট</option>').join('')+'</select></label><button class="btn full">সংরক্ষণ</button></form></div>';
+  h+='<h2>মাদ্রাসার তথ্য</h2><div class="card"><form id="fSet"><label class="f"><span>মাদ্রাসার নাম</span><input class="inp" name="name" value="'+esc(st.name)+'"></label><label class="f"><span>ঠিকানা</span><input class="inp" name="address" value="'+esc(st.address)+'"></label><label class="f"><span>কত মিনিট কিছু না করলে লক হবে</span><select class="inp" name="autoLock">'+[1,3,5,10,30].map(n=>'<option value="'+n+'" '+(+st.autoLock===n?'selected':'')+'>'+bn(n)+' মিনিট</option>').join('')+'</select></label><label class="f"><span>হিজরি তারিখ সমন্বয় (চাঁদ দেখা অনুযায়ী)</span><select class="inp" name="hijriAdj">'+[-2,-1,0,1,2].map(n=>'<option value="'+n+'" '+(+(st.hijriAdj||0)===n?'selected':'')+'>'+(n>0?bn(n)+' দিন যোগ':n<0?bn(-n)+' দিন বিয়োগ':'কোনো সমন্বয় নেই')+'</option>').join('')+'</select></label><div class="hint">আজ হিজরি: '+hLabel(todayISO())+' — বাংলাদেশের তারিখের সাথে না মিললে সমন্বয় করুন।</div><button class="btn full">সংরক্ষণ</button></form></div>';
   h+='<h2>অনলাইন ব্যাকআপ (সার্ভার)</h2>'+syncCard();
   h+='<h2>নিরাপত্তা</h2><div class="list"><button class="it" data-act="changePin"><span class="tx"><span class="t1" style="display:block">PIN বদলান</span><span class="t2" style="display:block">পুরনো PIN লাগবে</span></span></button><button class="it" data-act="newRec"><span class="tx"><span class="t1" style="display:block">নতুন রিকভারি কোড</span><span class="t2" style="display:block">PIN ভুলে গেলে এটা লাগে</span></span></button></div>';
   h+='<h2>ব্যাকআপ</h2><div class="card"><div class="hint" style="margin:0 0 10px">শেষ ব্যাকআপ: '+(st.lastBackup?timeLabel(st.lastBackup):'কখনো নেওয়া হয়নি')+'। সপ্তাহে একবার Google Drive-এ পাঠান।</div><button class="btn full" data-act="backupDrive">Google Drive-এ ব্যাকআপ পাঠান</button><div class="hint" style="margin:8px 0 0">চাপলে শেয়ার মেনু খুলবে, সেখানে <b>Drive</b> বেছে <b>Save</b> চাপুন।</div><div class="btns"><button class="btn sec" data-act="backup">ফোনে ফাইল নামান</button><button class="btn sec" data-act="restore">ফেরত আনুন</button></div></div>';
   h+='<h2>তালিকা সাজান</h2><div class="card"><form id="fLists"><label class="f"><span>জামাত (প্রতি লাইনে একটি)</span><textarea class="inp" name="classes">'+esc(st.classes.join('\n'))+'</textarea></label><label class="f"><span>আয়ের খাত</span><textarea class="inp" name="inCats">'+esc(st.inCats.join('\n'))+'</textarea></label><label class="f"><span>ব্যয়ের খাত</span><textarea class="inp" name="outCats">'+esc(st.outCats.join('\n'))+'</textarea></label><button class="btn full">সংরক্ষণ</button></form></div>';
   const trash=S.students.filter(x=>x.del).length+S.payments.filter(x=>x.del).length+S.entries.filter(x=>x.del).length;
-  h+='<h2>অন্যান্য</h2><div class="list"><button class="it" data-act="trash"><span class="tx"><span class="t1" style="display:block">মুছে ফেলা তালিকা</span><span class="t2" style="display:block">'+bn(trash)+'টি — এখান থেকে ফেরত আনা যায়</span></span></button><button class="it" data-act="logs"><span class="tx"><span class="t1" style="display:block">পরিবর্তনের রেকর্ড</span><span class="t2" style="display:block">কখন কী লেখা বা বদলানো হয়েছে</span></span></button></div>';
+  h+='<h2>অন্যান্য</h2><div class="list"><button class="it" data-act="cal"><span class="tx"><span class="t1" style="display:block">হিজরি ক্যালেন্ডার</span><span class="t2" style="display:block">ইংরেজি ও আরবি মাসের তারিখ একসাথে</span></span></button><button class="it" data-act="trash"><span class="tx"><span class="t1" style="display:block">মুছে ফেলা তালিকা</span><span class="t2" style="display:block">'+bn(trash)+'টি — এখান থেকে ফেরত আনা যায়</span></span></button><button class="it" data-act="logs"><span class="tx"><span class="t1" style="display:block">পরিবর্তনের রেকর্ড</span><span class="t2" style="display:block">কখন কী লেখা বা বদলানো হয়েছে</span></span></button></div>';
   const sc=sampleCount();if(sc.st||sc.en)h+='<h2>নমুনা তথ্য</h2><div class="card"><div class="hint" style="margin:0 0 10px">পরীক্ষার জন্য যোগ করা '+bn(sc.st)+' জন নমুনা ছাত্র আর '+bn(sc.en)+'টি নমুনা আয়-ব্যয় খাতায় আছে।</div><button class="btn full" data-act="rmSample">নমুনা তথ্য মুছে ফেলুন</button></div>';
   h+='<div class="btns"><button class="btn sec full" style="color:var(--red)" data-act="resetAll">সব হিসাব মুছে নতুন করে শুরু</button></div>';
-  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.৪'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
+  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.৫'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
   return h+'</main>';
 }
 function vTrash(){const items=[];for(const s of S.students)if(s.del)items.push({k:'s',id:s.id,t:'ছাত্র: '+s.name,d:s.delAt});for(const p of S.payments)if(p.del)items.push({k:'p',id:p.id,t:'রসিদ '+bn(p.rno)+': '+stuName(p.sid)+' '+money(p.amount),d:p.delAt});for(const e of S.entries)if(e.del)items.push({k:'e',id:e.id,t:(e.type==='in'?'আয়: ':'ব্যয়: ')+e.cat+' '+money(e.amount),d:e.delAt});
@@ -530,7 +542,7 @@ function vTrash(){const items=[];for(const s of S.students)if(s.del)items.push({
   return pageHead('মুছে ফেলা তালিকা')+'<main>'+(items.length?'<div class="list">'+items.map(x=>'<div class="it"><span class="tx"><span class="t1" style="display:block;white-space:normal">'+esc(x.t)+'</span></span><button class="btn sec" style="min-height:40px;padding:0 12px" data-act="restoreItem" data-k="'+x.k+'" data-id="'+x.id+'">ফেরত আনুন</button></div>').join('')+'</div>':'<div class="card"><div class="empty">কিছু মোছা হয়নি</div></div>')+'</main>'}
 function vLogs(){return pageHead('পরিবর্তনের রেকর্ড')+'<main>'+(S.log.length?'<div class="list">'+S.log.slice(0,300).map(l=>{const d=new Date(l.t);return '<div class="it"><span class="tx"><span class="t1" style="display:block;white-space:normal;font-weight:500">'+esc(l.msg)+'</span><span class="t2" style="display:block">'+dLabel(d.toISOString().slice(0,10))+' · '+bn(pad2(d.getHours())+':'+pad2(d.getMinutes()))+'</span></span></div>'}).join('')+'</div>':'<div class="card"><div class="empty">কোনো রেকর্ড নেই</div></div>')+'</main>'}
 
-function bindSettingsForms(){const fl=$('#fLogin');if(fl)fl.onsubmit=async e=>{e.preventDefault();const F=new FormData(e.target);await cloudLogin(String(F.get('em')).trim(),String(F.get('pw')))};const f1=$('#fSet');if(f1)f1.onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);S.settings.name=F.get('name').trim();S.settings.address=F.get('address').trim();S.settings.autoLock=+F.get('autoLock');save();render();toast('সংরক্ষণ হয়েছে')};
+function bindSettingsForms(){const fl=$('#fLogin');if(fl)fl.onsubmit=async e=>{e.preventDefault();const F=new FormData(e.target);await cloudLogin(String(F.get('em')).trim(),String(F.get('pw')))};const f1=$('#fSet');if(f1)f1.onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);S.settings.name=F.get('name').trim();S.settings.address=F.get('address').trim();S.settings.autoLock=+F.get('autoLock');S.settings.hijriAdj=+F.get('hijriAdj')||0;save();refreshPage();render();toast('সংরক্ষণ হয়েছে')};
   const f2=$('#fLists');if(f2)f2.onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);const sp=k=>F.get(k).split('\n').map(x=>x.trim()).filter(Boolean);const c=sp('classes'),i=sp('inCats'),o=sp('outCats');if(!c.length||!i.length||!o.length)return toast('তালিকা খালি রাখা যাবে না');S.settings.classes=c;S.settings.inCats=i;S.settings.outCats=o;save();toast('সংরক্ষণ হয়েছে')}}
 
 const backupText=()=>JSON.stringify(Object.assign({},S,{sec:undefined,sync:undefined,app:'madrasa-hisab',exported:new Date().toISOString()}));
@@ -569,6 +581,33 @@ function sample(){const cm=curM(),st=addM(cm,-5);const N=[['আব্দুল�
   S.entries.push({id:uid(),type:'in',cat:'যাকাত',amount:20000,note:'মো. আজিজুল হক',date:addM(cm,-2)+'-12',ts:Date.now(),sample:1});
   log('নমুনা তথ্য যোগ করা হয়েছে');save();render();toast('নমুনা তথ্য যোগ হয়েছে')}
 
+
+
+/* ============ হিজরি তারিখ ============ */
+const HM=['মুহাররম','সফর','রবিউল আউয়াল','রবিউস সানি','জুমাদাল উলা','জুমাদাল উখরা','রজব','শাবান','রমজান','শাওয়াল','জিলকদ','জিলহজ'];
+const WD=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+let hijFmt=null;
+try{for(const cal of ['islamic-umalqura','islamic-civil','islamic']){const f=new Intl.DateTimeFormat('en-u-ca-'+cal+'-nu-latn',{day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'});if(f.resolvedOptions().calendar.startsWith('islamic')){hijFmt=f;break}}}catch(_){}
+function hijriTab(jd){const l0=jd-1948440+10632,n=Math.floor((l0-1)/10631);let l=l0-10631*n+354;const j=Math.floor((10985-l)/5316)*Math.floor(50*l/17719)+Math.floor(l/5670)*Math.floor(43*l/15238);l=l-Math.floor((30-j)/15)*Math.floor(17719*j/50)-Math.floor(j/16)*Math.floor(15238*j/43)+29;const m=Math.floor(24*l/709),d=l-Math.floor(709*m/24),y=30*n+j-30;return {y,m,d}}
+function hijriOf(iso){/* iso YYYY-MM-DD */const t=Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10))+(+(S.settings.hijriAdj||0))*864e5;
+  if(hijFmt){try{const o={};for(const p of hijFmt.formatToParts(new Date(t)))o[p.type]=p.value;const y=parseInt(o.year||o.relatedYear),m=parseInt(o.month),d=parseInt(o.day);if(y&&m&&d)return {y,m,d}}catch(_){}}
+  return hijriTab(Math.floor(t/864e5)+2440588)}
+const hLabel=iso=>{const h=hijriOf(iso);return bn(h.d)+' '+HM[h.m-1]+' '+bn(h.y)+' হি.'};
+const wday=iso=>WD[new Date(Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10))).getUTCDay()];
+let calM=curM();
+function vCal(){
+  const y=+calM.slice(0,4),mo=+calM.slice(5,7),days=new Date(Date.UTC(y,mo,0)).getUTCDate(),first=new Date(Date.UTC(y,mo-1,1)).getUTCDay();
+  const off=(first+1)%7,td=todayISO();const h1=hijriOf(calM+'-01'),h2=hijriOf(calM+'-'+pad2(days));
+  const hr=h1.m===h2.m?HM[h1.m-1]+' '+bn(h1.y):HM[h1.m-1]+(h1.y!==h2.y?' '+bn(h1.y):'')+' – '+HM[h2.m-1]+' '+bn(h2.y);
+  let g='<div class="cal">'+['শনি','রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র'].map(x=>'<div class="h">'+x+'</div>').join('');
+  for(let i=0;i<off;i++)g+='<div class="d e"></div>';
+  for(let d=1;d<=days;d++){const iso=calM+'-'+pad2(d),h=hijriOf(iso),dow=(off+d-1)%7;
+    g+='<button class="d'+(dow===6?' fri':'')+(iso===td?' tod':'')+'" data-act="calDay" data-d="'+iso+'"><b>'+bn(d)+'</b><small class="'+(h.d===1?'m1':'')+'">'+bn(h.d)+'</small></button>'}
+  g+='</div>';
+  return pageHead('ক্যালেন্ডার','আজ: '+wday(td)+', '+dLabel(td))+'<main><div class="card" style="text-align:center;padding:12px"><div style="font-size:15px;color:var(--mut)">আজকের হিজরি তারিখ</div><div style="font-size:24px;font-weight:700;color:var(--gold)">'+hLabel(td)+'</div></div>'+
+   '<div class="mbar"><button class="ib" data-act="calM" data-k="-1" aria-label="আগের মাস"><svg class="i"><use href="#i-left"/></svg></button><div style="text-align:center;line-height:1.3"><b>'+mLabel(calM)+'</b><div style="font-size:13.5px;color:var(--gold);font-weight:600">'+hr+'</div></div><button class="ib" data-act="calM" data-k="1" aria-label="পরের মাস"><svg class="i"><use href="#i-right"/></svg></button></div>'+g+
+   '<div class="legend" style="margin-top:12px"><span>বড় সংখ্যা: ইংরেজি তারিখ</span><span style="color:var(--gold)">ছোট সোনালি সংখ্যা: হিজরি তারিখ</span><span><i style="background:var(--gold)"></i>হিজরি মাসের ১ তারিখ</span></div>'+
+   '<div class="hint" style="margin-top:12px">চাঁদ দেখার উপর নির্ভর করে বাংলাদেশের তারিখ এক দিন আগে-পরে হতে পারে। মিল না হলে <b>সেটিংস → হিজরি তারিখ সমন্বয়</b> থেকে ঠিক করে নিন।</div></main>'}
 
 /* ============ অনলাইন সিঙ্ক (Firebase) ============ */
 const FB_CFG={apiKey:"AIzaSyBTLmdg-jx8_19TaDoqmMENzvPiLhXIpyk",authDomain:"madrasa-hisab-e4ea7.firebaseapp.com",projectId:"madrasa-hisab-e4ea7",storageBucket:"madrasa-hisab-e4ea7.firebasestorage.app",messagingSenderId:"36028290412",appId:"1:36028290412:web:0c59eff598ecbde7ab0f49"};
@@ -732,6 +771,9 @@ document.addEventListener('click',async e=>{
     case 'restore':$('#fileIn').click();break;
     case 'trash':openPage(vTrash);break;
     case 'logs':openPage(vLogs);break;
+    case 'cal':calM=curM();openPage(vCal);break;
+    case 'calM':calM=addM(calM,+a.dataset.k);refreshPage();break;
+    case 'calDay':toast(wday(a.dataset.d)+', '+dLabel(a.dataset.d)+' — '+hLabel(a.dataset.d));break;
     case 'restoreItem':{const arr=a.dataset.k==='s'?S.students:a.dataset.k==='p'?S.payments:S.entries;const x=arr.find(z=>z.id===id);if(x){if(a.dataset.k==='s'&&S.students.some(z=>!z.del&&z.roll===x.roll))x.roll=Math.max(...S.students.map(z=>+z.roll||0))+1;x.del=false;delete x.delAt;log('ফেরত আনা হয়েছে');save();refreshPage();render();toast('ফেরত আনা হয়েছে')}break}
     case 'syncNow':syncCheck(true);break;
     case 'cloudRestore':cloudRestore();break;
