@@ -237,7 +237,8 @@ let db=null,memOnly=false;
 function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 function idbGet(k){return new Promise((res,rej)=>{const t=db.transaction(ST).objectStore(ST).get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)})}
 function idbPut(k,v){return new Promise((res,rej)=>{const tx=db.transaction(ST,'readwrite');tx.objectStore(ST).put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
-const DEF_CLS=['নূরানী','নাজেরা','হিফজ','ইবতেদাইয়্যাহ','মিজান','নাহবেমীর','হেদায়াতুন্নাহু','কাফিয়া','শরহে জামী','জালালাইন','মেশকাত','দাওরায়ে হাদিস'];
+const NURANI=['নূরানী ১ম','নূরানী ২য়','নূরানী ৩য়'];
+const DEF_CLS=[...NURANI,'নাজেরা','হিফজ','ইবতেদাইয়্যাহ','মিজান','নাহবেমীর','হেদায়াতুন্নাহু','কাফিয়া','শরহে জামী','জালালাইন','মেশকাত','দাওরায়ে হাদিস'];
 const DEF_IN=['ভর্তি ফি','পরীক্ষা ফি','এককালীন দান','মাসিক দান','যাকাত','সদকা ও ফিতরা','কুরবানির চামড়া','অন্যান্য আয়'];
 const DEF_OUT=['উস্তাদদের বেতন','বাজার ও খোরাকি','বিদ্যুৎ বিল','গ্যাস ও জ্বালানি','ভবন ও মেরামত','কিতাব ও শিক্ষা উপকরণ','যাতায়াত','অন্যান্য ব্যয়'];
 function blank(){return{v:1,settings:{name:'',address:'',phone:'',autoLock:5,classes:DEF_CLS.slice(),inCats:DEF_IN.slice(),outCats:DEF_OUT.slice(),lastBackup:null,rseq:0},sec:null,sync:{dirty:false},students:[],payments:[],entries:[],log:[]}}
@@ -521,7 +522,7 @@ function vSettings(){
   h+='<h2>অন্যান্য</h2><div class="list"><button class="it" data-act="trash"><span class="tx"><span class="t1" style="display:block">মুছে ফেলা তালিকা</span><span class="t2" style="display:block">'+bn(trash)+'টি — এখান থেকে ফেরত আনা যায়</span></span></button><button class="it" data-act="logs"><span class="tx"><span class="t1" style="display:block">পরিবর্তনের রেকর্ড</span><span class="t2" style="display:block">কখন কী লেখা বা বদলানো হয়েছে</span></span></button></div>';
   const sc=sampleCount();if(sc.st||sc.en)h+='<h2>নমুনা তথ্য</h2><div class="card"><div class="hint" style="margin:0 0 10px">পরীক্ষার জন্য যোগ করা '+bn(sc.st)+' জন নমুনা ছাত্র আর '+bn(sc.en)+'টি নমুনা আয়-ব্যয় খাতায় আছে।</div><button class="btn full" data-act="rmSample">নমুনা তথ্য মুছে ফেলুন</button></div>';
   h+='<div class="btns"><button class="btn sec full" style="color:var(--red)" data-act="resetAll">সব হিসাব মুছে নতুন করে শুরু</button></div>';
-  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.২'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
+  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.৩'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
   return h+'</main>';
 }
 function vTrash(){const items=[];for(const s of S.students)if(s.del)items.push({k:'s',id:s.id,t:'ছাত্র: '+s.name,d:s.delAt});for(const p of S.payments)if(p.del)items.push({k:'p',id:p.id,t:'রসিদ '+bn(p.rno)+': '+stuName(p.sid)+' '+money(p.amount),d:p.delAt});for(const e of S.entries)if(e.del)items.push({k:'e',id:e.id,t:(e.type==='in'?'আয়: ':'ব্যয়: ')+e.cat+' '+money(e.amount),d:e.delAt});
@@ -746,6 +747,7 @@ document.addEventListener('input',e=>{
   if(framed||memOnly)$('#previewNote').classList.remove('hide');
   if('serviceWorker' in navigator&&!framed&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
   if(!S.sync)S.sync={dirty:false};
+  {const c=S.settings.classes;if(Array.isArray(c)&&!NURANI.some(x=>c.includes(x))){const i=c.indexOf('নূরানী');if(i>=0)c.splice(i,1,...NURANI);else c.unshift(...NURANI);save()}}
   if(S.sync.email)cloudInit().catch(()=>{});
   render();
   if(!S.sec)showLock('welcome');else showLock('unlock');
