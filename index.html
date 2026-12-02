@@ -184,7 +184,7 @@ textarea.inp{height:auto;min-height:110px;padding:10px 12px;line-height:1.5}
 <div id="dlg" class="dlg hide"></div>
 <div id="toast" class="toast"></div>
 <div id="printArea"></div>
-<input type="file" id="fileIn" accept=".json,application/json" class="hide">
+<input type="file" id="fileIn" accept=".json,.txt,application/json,text/plain" class="hide">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></symbol>
@@ -333,7 +333,7 @@ function vHome(){
   let h='';
   if(!studs.length&&!S.entries.length)h+='<div class="card"><div class="empty"><b>আসসালামু আলাইকুম!</b>এখনো কোনো তথ্য নেই। প্রথমে ছাত্রদের নাম যোগ করুন।<div class="btns"><button class="btn" data-act="addStu">ছাত্র যোগ করুন</button></div><div class="btns"><button class="btn sec" data-act="sample">নমুনা তথ্য দিয়ে দেখুন</button></div></div></div>';
   {const sc=sampleCount();if(sc.st||sc.en)h+='<button class="warn" style="width:100%;text-align:start" data-act="rmSample"><span>খাতায় নমুনা (পরীক্ষার) তথ্য আছে। <b>এখানে চাপুন, মুছে ফেলুন</b>, তারপর আসল ছাত্র যোগ করুন।</span></button>'}
-  const lb=S.settings.lastBackup;if(studs.length&&(!lb||Date.now()-lb>30*864e5))h+='<button class="warn" style="width:100%;text-align:start" data-act="backup"><span>অনেক দিন ব্যাকআপ নেওয়া হয়নি। <b>এখনই ব্যাকআপ নিন</b>, যাতে ফোন হারালেও হিসাব থাকে।</span></button>';
+  const lb=S.settings.lastBackup;if(studs.length&&(!lb||Date.now()-lb>7*864e5))h+='<button class="warn" style="width:100%;text-align:start" data-act="backupDrive"><span>এক সপ্তাহ ব্যাকআপ নেওয়া হয়নি। <b>এখানে চেপে Google Drive-এ পাঠান</b>, যাতে ফোন হারালেও হিসাব থাকে।</span></button>';
   h+='<div class="hero pat"><div class="lbl">ক্যাশে আছে (মোট আয় − মোট ব্যয়)</div><div class="big">'+money(cash())+'</div><div class="row"><span>ছাত্র '+bn(studs.filter(s=>!s.end||s.end>=curM()).length)+' জন</span><span>মোট বকেয়া '+money(allDue)+'</span>'+syncChip()+'</div></div>';
   h+=mbar(selM,'selM');
   h+='<div class="grid2"><div class="stat gr"><div class="l">এ মাসের মোট আয়</div><div class="v">'+money(t.inc)+'</div></div><div class="stat r"><div class="l">এ মাসের ব্যয়</div><div class="v">'+money(t.out)+'</div></div>'+
@@ -396,14 +396,14 @@ function stuForm(id){
   '<div class="r2"><label class="f"><span>রোল</span><input class="inp" name="roll" inputmode="numeric" value="'+bn(s?s.roll:nextRoll)+'"></label><label class="f"><span>জামাত</span><select class="inp" name="cls">'+clsOpts+'</select></label></div>'+
   '<label class="f"><span>অভিভাবকের মোবাইল</span><input class="inp" name="phone" inputmode="tel" value="'+esc(s?.phone)+'" placeholder="০১৭XXXXXXXX"></label>'+
   '<div class="r2"><label class="f"><span>মাসিক বেতন (৳)</span><input class="inp" name="fee" inputmode="numeric" value="'+(f.fee!==''?bn(f.fee):'')+'"></label><label class="f"><span>মাসিক খোরাকি (৳)</span><input class="inp" name="food" inputmode="numeric" value="'+(f.food!==''?bn(f.food):'')+'" placeholder="না থাকলে খালি"></label></div>'+
-  (s?'<label class="f"><span>নতুন বেতন কোন মাস থেকে কার্যকর</span><input class="inp" type="month" name="from" value="'+curM()+'"></label><div class="hint">আগের মাসগুলোর হিসাব পুরনো বেতনেই থাকবে।</div>':'<label class="f"><span>কোন মাস থেকে বেতন ধরা হবে</span><input class="inp" type="month" name="start" value="'+curM()+'"></label>')+
+  (s?'<label class="f"><span>বেতন শুরুর মাস</span><input class="inp" type="month" name="start" value="'+s.start+'"></label><div class="hint">এর আগের মাসগুলোর বেতন ধরা হবে না। পুরনো খাতায় শোধ করা থাকলে চলতি মাস দিন।</div><label class="f"><span>নতুন বেতন কোন মাস থেকে কার্যকর</span><input class="inp" type="month" name="from" value="'+curM()+'"></label><div class="hint">আগের মাসগুলোর হিসাব পুরনো বেতনেই থাকবে।</div>':'<label class="f"><span>কোন মাস থেকে বেতন ধরা হবে</span><input class="inp" type="month" name="start" value="'+curM()+'"></label>')+
   '<label class="f"><span>ঠিকানা</span><input class="inp" name="addr" value="'+esc(s?.addr)+'"></label>'+
   '<label class="sw"><span><b>লিল্লাহ</b> (বিনা বেতনে পড়ে)</span><input type="checkbox" name="lillah" '+(s?.lillah?'checked':'')+'></label>'+
   '<div class="btns"><button type="button" class="btn sec" data-act="closeSheet">বাতিল</button><button class="btn">সংরক্ষণ</button></div></form>');
   $('#fStu').onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);const name=F.get('name').trim();if(!name)return toast('নাম লিখুন');
     const fee=parseNum(F.get('fee'))||0,food=parseNum(F.get('food'))||0,roll=parseNum(F.get('roll'))||nextRoll;
     if(S.students.some(x=>!x.del&&x.roll===roll&&x.id!==id)){toast('এই রোল নম্বর আগেই আছে');return}
-    if(s){const from=F.get('from')||curM();Object.assign(s,{name,father:F.get('father').trim(),roll,cls:F.get('cls'),phone:F.get('phone').trim(),addr:F.get('addr').trim(),lillah:!!F.get('lillah')});
+    if(s){const from=F.get('from')||curM();const ns=F.get('start');if(ns&&ns!==s.start){s.start=ns;if(s.end&&s.end<ns)s.end=ns;s.fees.sort((a,b)=>a.from<b.from?-1:1);if(s.fees.length&&s.fees[0].from>ns)s.fees[0].from=ns}Object.assign(s,{name,father:F.get('father').trim(),roll,cls:F.get('cls'),phone:F.get('phone').trim(),addr:F.get('addr').trim(),lillah:!!F.get('lillah')});
       const cf=feeAt(s,from);if(+cf.fee!==fee||+cf.food!==food){s.fees=s.fees.filter(x=>x.from!==from);s.fees.push({from,fee,food});s.fees.sort((a,b)=>a.from<b.from?-1:1)}
       log('ছাত্রের তথ্য বদল: '+name)}
     else{const start=F.get('start')||curM();S.students.push({id:uid(),roll,name,father:F.get('father').trim(),cls:F.get('cls'),phone:F.get('phone').trim(),addr:F.get('addr').trim(),start,end:null,lillah:!!F.get('lillah'),fees:[{from:start,fee,food}],ts:Date.now()});log('নতুন ছাত্র: '+name)}
@@ -516,13 +516,13 @@ function vSettings(){
   h+='<h2>মাদ্রাসার তথ্য</h2><div class="card"><form id="fSet"><label class="f"><span>মাদ্রাসার নাম</span><input class="inp" name="name" value="'+esc(st.name)+'"></label><label class="f"><span>ঠিকানা</span><input class="inp" name="address" value="'+esc(st.address)+'"></label><label class="f"><span>কত মিনিট কিছু না করলে লক হবে</span><select class="inp" name="autoLock">'+[1,3,5,10,30].map(n=>'<option value="'+n+'" '+(+st.autoLock===n?'selected':'')+'>'+bn(n)+' মিনিট</option>').join('')+'</select></label><button class="btn full">সংরক্ষণ</button></form></div>';
   h+='<h2>অনলাইন ব্যাকআপ (সার্ভার)</h2>'+syncCard();
   h+='<h2>নিরাপত্তা</h2><div class="list"><button class="it" data-act="changePin"><span class="tx"><span class="t1" style="display:block">PIN বদলান</span><span class="t2" style="display:block">পুরনো PIN লাগবে</span></span></button><button class="it" data-act="newRec"><span class="tx"><span class="t1" style="display:block">নতুন রিকভারি কোড</span><span class="t2" style="display:block">PIN ভুলে গেলে এটা লাগে</span></span></button></div>';
-  h+='<h2>ব্যাকআপ</h2><div class="card"><div class="hint" style="margin:0 0 10px">শেষ ব্যাকআপ: '+(st.lastBackup?dLabel(new Date(st.lastBackup).toISOString().slice(0,10)):'কখনো নেওয়া হয়নি')+'। মাসে অন্তত একবার ব্যাকআপ ফাইল Google Drive বা পেনড্রাইভে রাখুন।</div><button class="btn full" data-act="backup">ব্যাকআপ ফাইল নামান</button><div class="btns"><button class="btn sec full" data-act="restore">ব্যাকআপ থেকে ফেরত আনুন</button></div></div>';
+  h+='<h2>ব্যাকআপ</h2><div class="card"><div class="hint" style="margin:0 0 10px">শেষ ব্যাকআপ: '+(st.lastBackup?timeLabel(st.lastBackup):'কখনো নেওয়া হয়নি')+'। সপ্তাহে একবার Google Drive-এ পাঠান।</div><button class="btn full" data-act="backupDrive">Google Drive-এ ব্যাকআপ পাঠান</button><div class="hint" style="margin:8px 0 0">চাপলে শেয়ার মেনু খুলবে, সেখানে <b>Drive</b> বেছে <b>Save</b> চাপুন।</div><div class="btns"><button class="btn sec" data-act="backup">ফোনে ফাইল নামান</button><button class="btn sec" data-act="restore">ফেরত আনুন</button></div></div>';
   h+='<h2>তালিকা সাজান</h2><div class="card"><form id="fLists"><label class="f"><span>জামাত (প্রতি লাইনে একটি)</span><textarea class="inp" name="classes">'+esc(st.classes.join('\n'))+'</textarea></label><label class="f"><span>আয়ের খাত</span><textarea class="inp" name="inCats">'+esc(st.inCats.join('\n'))+'</textarea></label><label class="f"><span>ব্যয়ের খাত</span><textarea class="inp" name="outCats">'+esc(st.outCats.join('\n'))+'</textarea></label><button class="btn full">সংরক্ষণ</button></form></div>';
   const trash=S.students.filter(x=>x.del).length+S.payments.filter(x=>x.del).length+S.entries.filter(x=>x.del).length;
   h+='<h2>অন্যান্য</h2><div class="list"><button class="it" data-act="trash"><span class="tx"><span class="t1" style="display:block">মুছে ফেলা তালিকা</span><span class="t2" style="display:block">'+bn(trash)+'টি — এখান থেকে ফেরত আনা যায়</span></span></button><button class="it" data-act="logs"><span class="tx"><span class="t1" style="display:block">পরিবর্তনের রেকর্ড</span><span class="t2" style="display:block">কখন কী লেখা বা বদলানো হয়েছে</span></span></button></div>';
   const sc=sampleCount();if(sc.st||sc.en)h+='<h2>নমুনা তথ্য</h2><div class="card"><div class="hint" style="margin:0 0 10px">পরীক্ষার জন্য যোগ করা '+bn(sc.st)+' জন নমুনা ছাত্র আর '+bn(sc.en)+'টি নমুনা আয়-ব্যয় খাতায় আছে।</div><button class="btn full" data-act="rmSample">নমুনা তথ্য মুছে ফেলুন</button></div>';
   h+='<div class="btns"><button class="btn sec full" style="color:var(--red)" data-act="resetAll">সব হিসাব মুছে নতুন করে শুরু</button></div>';
-  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.৩'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
+  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.৪'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
   return h+'</main>';
 }
 function vTrash(){const items=[];for(const s of S.students)if(s.del)items.push({k:'s',id:s.id,t:'ছাত্র: '+s.name,d:s.delAt});for(const p of S.payments)if(p.del)items.push({k:'p',id:p.id,t:'রসিদ '+bn(p.rno)+': '+stuName(p.sid)+' '+money(p.amount),d:p.delAt});for(const e of S.entries)if(e.del)items.push({k:'e',id:e.id,t:(e.type==='in'?'আয়: ':'ব্যয়: ')+e.cat+' '+money(e.amount),d:e.delAt});
@@ -533,7 +533,11 @@ function vLogs(){return pageHead('পরিবর্তনের রেকর্
 function bindSettingsForms(){const fl=$('#fLogin');if(fl)fl.onsubmit=async e=>{e.preventDefault();const F=new FormData(e.target);await cloudLogin(String(F.get('em')).trim(),String(F.get('pw')))};const f1=$('#fSet');if(f1)f1.onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);S.settings.name=F.get('name').trim();S.settings.address=F.get('address').trim();S.settings.autoLock=+F.get('autoLock');save();render();toast('সংরক্ষণ হয়েছে')};
   const f2=$('#fLists');if(f2)f2.onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);const sp=k=>F.get(k).split('\n').map(x=>x.trim()).filter(Boolean);const c=sp('classes'),i=sp('inCats'),o=sp('outCats');if(!c.length||!i.length||!o.length)return toast('তালিকা খালি রাখা যাবে না');S.settings.classes=c;S.settings.inCats=i;S.settings.outCats=o;save();toast('সংরক্ষণ হয়েছে')}}
 
-function backup(){const data=Object.assign({},S,{sec:undefined,sync:undefined,app:'madrasa-hisab',exported:new Date().toISOString()});const txt=JSON.stringify(data);
+const backupText=()=>JSON.stringify(Object.assign({},S,{sec:undefined,sync:undefined,app:'madrasa-hisab',exported:new Date().toISOString()}));
+async function backupDrive(){const txt=backupText();const name='madrasa-hisab-backup-'+todayISO()+'.txt';let file=null;try{file=new File([txt],name,{type:'text/plain'})}catch(_){}
+  if(!framed&&file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'মাদ্রাসা হিসাব ব্যাকআপ'});S.settings.lastBackup=Date.now();log('Drive/শেয়ারে ব্যাকআপ পাঠানো হয়েছে');save();render();refreshPage();toast('ব্যাকআপ পাঠানো হয়েছে')}catch(e){if(e&&e.name==='AbortError')toast('পাঠানো বাতিল করা হয়েছে');else backup()}return}
+  backup();toast('এই ফোনে সরাসরি পাঠানো যায়নি — ফাইল Download ফোল্ডারে গেছে, সেখান থেকে Drive-এ দিন')}
+function backup(){const txt=backupText();
   const name='madrasa-hisab-backup-'+todayISO()+'.json';
   if(framed){shareText(txt);toast('প্রিভিউতে ফাইল নামানো যায় না — তথ্য কপি হয়েছে');return}
   try{const blob=new Blob([txt],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
@@ -579,13 +583,14 @@ async function cloudInit(){
   await new Promise(res=>{let first=true;AU.onAuthStateChanged(auth,u=>{fbUser=u;if(u){S.sync.email=u.email;S.sync.uid=u.uid}refreshSyncUI();if(first){first=false;res()}})});
   return fb;
 }
-const fbErr=e=>{const c=(e&&e.code)||'';
+const fbErr=e=>{const c=(e&&e.code)||'';return fbMsg(e,c)+(c?' ['+c+']':'')};
+const fbMsg=(e,c)=>{
   if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c))return 'ইমেইল বা পাসওয়ার্ড ভুল';
   if(/network|unavailable/.test(c)||!navigator.onLine)return 'নেট সংযোগ নেই';
   if(/too-many-requests/.test(c))return 'অনেকবার ভুল হয়েছে, কিছুক্ষণ পরে চেষ্টা করুন';
   if(/permission-denied/.test(c))return 'সার্ভারের নিরাপত্তা নিয়ম (Rules) ঠিক নেই';
   if(/user-disabled/.test(c))return 'এই অ্যাকাউন্ট বন্ধ করা আছে';
-  return 'সার্ভারে সংযোগ হয়নি'+(c?' ('+c+')':'')};
+  return 'সার্ভারে সংযোগ হয়নি'};
 function cloudData(){const d={};for(const k of ['v','settings','students','payments','entries','log'])d[k]=S[k];return d}
 const metaRef=()=>fb.F.doc(fb.db,'madrasa',fbUser.uid,'state','meta');
 async function getMeta(){const m=await fb.F.getDoc(metaRef());return m.exists()?m.data():null}
@@ -723,6 +728,7 @@ document.addEventListener('click',async e=>{
     case 'changePin':closePage();showLock('old');break;
     case 'newRec':{if(!(await ask('নতুন রিকভারি কোড বানালে পুরনো কোড আর কাজ করবে না। চালিয়ে যাবেন?','হ্যাঁ')))break;const rec=newRecovery();S.sec.rsalt=hex(rnd(16));S.sec.rec=await hashPin(normRec(rec),S.sec.rsalt);log('নতুন রিকভারি কোড');save(true);closePage();showLock('showRec',rec);break}
     case 'backup':backup();break;
+    case 'backupDrive':backupDrive();break;
     case 'restore':$('#fileIn').click();break;
     case 'trash':openPage(vTrash);break;
     case 'logs':openPage(vLogs);break;
