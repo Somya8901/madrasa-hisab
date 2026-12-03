@@ -368,7 +368,7 @@ function vStudents(){
   const list=all.filter(s=>(!stuCls||s.cls===stuCls)&&stuMatch(s,stuQ)&&(!stuDueOnly||acct(s).due>0.5)).sort((a,b)=>(a.end?1:0)-(b.end?1:0)||a.roll-b.roll);
   const used=[...new Set(all.map(s=>s.cls))];const cls=S.settings.classes.filter(c=>used.includes(c)).concat(used.filter(c=>!S.settings.classes.includes(c)));
   let h='<div class="search"><svg class="i" style="color:var(--mut)"><use href="#i-search"/></svg><input id="stuQ" placeholder="নাম, রোল বা মোবাইল দিয়ে খুঁজুন" value="'+esc(stuQ)+'"></div>';
-  h+='<div class="chips"><button class="chip '+(!stuCls&&!stuDueOnly?'on':'')+'" data-act="stuCls" data-c="">সব ('+bn(all.length)+')</button><button class="chip '+(stuDueOnly?'on':'')+'" data-act="stuDue">শুধু বকেয়া</button>'+cls.map(c=>'<button class="chip '+(stuCls===c?'on':'')+'" data-act="stuCls" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>';
+  h+='<div class="chips"><button class="chip '+(!stuCls&&!stuDueOnly?'on':'')+'" data-act="stuCls" data-c="">সব ('+bn(all.length)+')</button><button class="chip '+(stuDueOnly?'on':'')+'" data-act="stuDue">শুধু বকেয়া</button>'+cls.map(c=>'<button class="chip '+(stuCls===c?'on':'')+'" data-act="stuCls" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('')+'<button class="chip" data-act="classes" style="color:var(--g2)">⚙ জামাত সাজান</button></div>';
   h+='<div id="stuList">'+stuListHTML(list)+'</div>';
   return h;
 }
@@ -405,20 +405,23 @@ function stuForm(id){
   openSheet('<h3>'+(s?'ছাত্রের তথ্য বদলান':'নতুন ছাত্র')+'</h3><form id="fStu">'+
   '<label class="f"><span>ছাত্রের নাম *</span><input class="inp" name="name" required value="'+esc(s?.name)+'"></label>'+
   '<label class="f"><span>পিতার নাম</span><input class="inp" name="father" value="'+esc(s?.father)+'"></label>'+
-  '<div class="r2"><label class="f"><span>রোল</span><input class="inp" name="roll" inputmode="numeric" value="'+bn(s?s.roll:nextRoll)+'"></label><label class="f"><span>জামাত</span><select class="inp" name="cls">'+clsOpts+'</select></label></div>'+
+  '<div class="r2"><label class="f"><span>রোল</span><input class="inp" name="roll" inputmode="numeric" value="'+bn(s?s.roll:nextRoll)+'"></label><label class="f"><span>জামাত</span><select class="inp" name="cls" id="clsSel">'+clsOpts+'<option value="__new">➕ নতুন জামাত যোগ করুন</option></select></label></div>'+
+  '<label class="f hide" id="newClsBox"><span>নতুন জামাতের নাম</span><input class="inp" name="newCls" id="newClsIn" placeholder="যেমন: তাইসির, শিশু শ্রেণি"></label>'+
   '<label class="f"><span>অভিভাবকের মোবাইল</span><input class="inp" name="phone" inputmode="tel" value="'+esc(s?.phone)+'" placeholder="০১৭XXXXXXXX"></label>'+
   '<div class="r2"><label class="f"><span>মাসিক বেতন (৳)</span><input class="inp" name="fee" inputmode="numeric" value="'+(f.fee!==''?bn(f.fee):'')+'"></label><label class="f"><span>মাসিক খোরাকি (৳)</span><input class="inp" name="food" inputmode="numeric" value="'+(f.food!==''?bn(f.food):'')+'" placeholder="না থাকলে খালি"></label></div>'+
   (s?'<label class="f"><span>বেতন শুরুর মাস</span><input class="inp" type="month" name="start" value="'+s.start+'"></label><div class="hint">এর আগের মাসগুলোর বেতন ধরা হবে না। পুরনো খাতায় শোধ করা থাকলে চলতি মাস দিন।</div><label class="f"><span>নতুন বেতন কোন মাস থেকে কার্যকর</span><input class="inp" type="month" name="from" value="'+curM()+'"></label><div class="hint">আগের মাসগুলোর হিসাব পুরনো বেতনেই থাকবে।</div>':'<label class="f"><span>কোন মাস থেকে বেতন ধরা হবে</span><input class="inp" type="month" name="start" value="'+curM()+'"></label>')+
   '<label class="f"><span>ঠিকানা</span><input class="inp" name="addr" value="'+esc(s?.addr)+'"></label>'+
   '<label class="sw"><span><b>লিল্লাহ</b> (বিনা বেতনে পড়ে)</span><input type="checkbox" name="lillah" '+(s?.lillah?'checked':'')+'></label>'+
   '<div class="btns"><button type="button" class="btn sec" data-act="closeSheet">বাতিল</button><button class="btn">সংরক্ষণ</button></div></form>');
+  $('#clsSel').onchange=e=>{const n=e.target.value==='__new';$('#newClsBox').classList.toggle('hide',!n);if(n)setTimeout(()=>$('#newClsIn').focus(),50)};
   $('#fStu').onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);const name=F.get('name').trim();if(!name)return toast('নাম লিখুন');
+    let cls=F.get('cls');if(cls==='__new'){cls=String(F.get('newCls')||'').trim().replace(/\s+/g,' ');if(!cls){toast('নতুন জামাতের নাম লিখুন');$('#newClsIn').focus();return}const ex=S.settings.classes.find(c=>c.toLowerCase()===cls.toLowerCase());if(ex)cls=ex;else{S.settings.classes.push(cls);log('নতুন জামাত: '+cls)}}
     const fee=parseNum(F.get('fee'))||0,food=parseNum(F.get('food'))||0,roll=parseNum(F.get('roll'))||nextRoll;
     if(S.students.some(x=>!x.del&&x.roll===roll&&x.id!==id)){toast('এই রোল নম্বর আগেই আছে');return}
-    if(s){const from=F.get('from')||curM();const ns=F.get('start');if(ns&&ns!==s.start){s.start=ns;if(s.end&&s.end<ns)s.end=ns;s.fees.sort((a,b)=>a.from<b.from?-1:1);if(s.fees.length&&s.fees[0].from>ns)s.fees[0].from=ns}Object.assign(s,{name,father:F.get('father').trim(),roll,cls:F.get('cls'),phone:F.get('phone').trim(),addr:F.get('addr').trim(),lillah:!!F.get('lillah')});
+    if(s){const from=F.get('from')||curM();const ns=F.get('start');if(ns&&ns!==s.start){s.start=ns;if(s.end&&s.end<ns)s.end=ns;s.fees.sort((a,b)=>a.from<b.from?-1:1);if(s.fees.length&&s.fees[0].from>ns)s.fees[0].from=ns}Object.assign(s,{name,father:F.get('father').trim(),roll,cls,phone:F.get('phone').trim(),addr:F.get('addr').trim(),lillah:!!F.get('lillah')});
       const cf=feeAt(s,from);if(+cf.fee!==fee||+cf.food!==food){s.fees=s.fees.filter(x=>x.from!==from);s.fees.push({from,fee,food});s.fees.sort((a,b)=>a.from<b.from?-1:1)}
       log('ছাত্রের তথ্য বদল: '+name)}
-    else{const start=F.get('start')||curM();S.students.push({id:uid(),roll,name,father:F.get('father').trim(),cls:F.get('cls'),phone:F.get('phone').trim(),addr:F.get('addr').trim(),start,end:null,lillah:!!F.get('lillah'),fees:[{from:start,fee,food}],ts:Date.now()});log('নতুন ছাত্র: '+name)}
+    else{const start=F.get('start')||curM();S.students.push({id:uid(),roll,name,father:F.get('father').trim(),cls,phone:F.get('phone').trim(),addr:F.get('addr').trim(),start,end:null,lillah:!!F.get('lillah'),fees:[{from:start,fee,food}],ts:Date.now()});log('নতুন ছাত্র: '+name)}
     save();closeSheet();render();refreshPage();toast('সংরক্ষণ হয়েছে')};
 }
 
@@ -529,21 +532,42 @@ function vSettings(){
   h+='<h2>অনলাইন ব্যাকআপ (সার্ভার)</h2>'+syncCard();
   h+='<h2>নিরাপত্তা</h2><div class="list"><button class="it" data-act="changePin"><span class="tx"><span class="t1" style="display:block">PIN বদলান</span><span class="t2" style="display:block">পুরনো PIN লাগবে</span></span></button><button class="it" data-act="newRec"><span class="tx"><span class="t1" style="display:block">নতুন রিকভারি কোড</span><span class="t2" style="display:block">PIN ভুলে গেলে এটা লাগে</span></span></button></div>';
   h+='<h2>ব্যাকআপ</h2><div class="card"><div class="hint" style="margin:0 0 10px">শেষ ব্যাকআপ: '+(st.lastBackup?timeLabel(st.lastBackup):'কখনো নেওয়া হয়নি')+'। সপ্তাহে একবার Google Drive-এ পাঠান।</div><button class="btn full" data-act="backupDrive">Google Drive-এ ব্যাকআপ পাঠান</button><div class="hint" style="margin:8px 0 0">চাপলে শেয়ার মেনু খুলবে, সেখানে <b>Drive</b> বেছে <b>Save</b> চাপুন।</div><div class="btns"><button class="btn sec" data-act="backup">ফোনে ফাইল নামান</button><button class="btn sec" data-act="restore">ফেরত আনুন</button></div></div>';
-  h+='<h2>তালিকা সাজান</h2><div class="card"><form id="fLists"><label class="f"><span>জামাত (প্রতি লাইনে একটি)</span><textarea class="inp" name="classes">'+esc(st.classes.join('\n'))+'</textarea></label><label class="f"><span>আয়ের খাত</span><textarea class="inp" name="inCats">'+esc(st.inCats.join('\n'))+'</textarea></label><label class="f"><span>ব্যয়ের খাত</span><textarea class="inp" name="outCats">'+esc(st.outCats.join('\n'))+'</textarea></label><button class="btn full">সংরক্ষণ</button></form></div>';
+  h+='<h2>তালিকা সাজান</h2><div class="card"><form id="fLists"><button type="button" class="btn sec full" data-act="classes" style="margin-bottom:14px">জামাত সাজান ('+bn(st.classes.length)+'টি) ›</button><label class="f"><span>আয়ের খাত</span><textarea class="inp" name="inCats">'+esc(st.inCats.join('\n'))+'</textarea></label><label class="f"><span>ব্যয়ের খাত</span><textarea class="inp" name="outCats">'+esc(st.outCats.join('\n'))+'</textarea></label><button class="btn full">সংরক্ষণ</button></form></div>';
   const trash=S.students.filter(x=>x.del).length+S.payments.filter(x=>x.del).length+S.entries.filter(x=>x.del).length;
   h+='<h2>অন্যান্য</h2><div class="list"><button class="it" data-act="cal"><span class="tx"><span class="t1" style="display:block">হিজরি ক্যালেন্ডার</span><span class="t2" style="display:block">ইংরেজি ও আরবি মাসের তারিখ একসাথে</span></span></button><button class="it" data-act="trash"><span class="tx"><span class="t1" style="display:block">মুছে ফেলা তালিকা</span><span class="t2" style="display:block">'+bn(trash)+'টি — এখান থেকে ফেরত আনা যায়</span></span></button><button class="it" data-act="logs"><span class="tx"><span class="t1" style="display:block">পরিবর্তনের রেকর্ড</span><span class="t2" style="display:block">কখন কী লেখা বা বদলানো হয়েছে</span></span></button></div>';
   const sc=sampleCount();if(sc.st||sc.en)h+='<h2>নমুনা তথ্য</h2><div class="card"><div class="hint" style="margin:0 0 10px">পরীক্ষার জন্য যোগ করা '+bn(sc.st)+' জন নমুনা ছাত্র আর '+bn(sc.en)+'টি নমুনা আয়-ব্যয় খাতায় আছে।</div><button class="btn full" data-act="rmSample">নমুনা তথ্য মুছে ফেলুন</button></div>';
   h+='<div class="btns"><button class="btn sec full" style="color:var(--red)" data-act="resetAll">সব হিসাব মুছে নতুন করে শুরু</button></div>';
-  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.৫'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
+  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.৬'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
   return h+'</main>';
 }
+
+function askText(msg,val='',ok='সংরক্ষণ'){return new Promise(res=>{const d=$('#dlg');d.innerHTML='<div><p></p><input class="inp" id="dlgIn" style="margin-top:8px"><div class="btns"><button class="btn sec" data-r="0">বাতিল</button><button class="btn" data-r="1"></button></div></div>';d.querySelector('p').textContent=msg;d.querySelector('[data-r="1"]').textContent=ok;const inp=d.querySelector('#dlgIn');inp.value=val;d.classList.remove('hide');setTimeout(()=>inp.focus(),50);
+  const done=v=>{d.classList.add('hide');d.onclick=null;res(v)};inp.onkeydown=e=>{if(e.key==='Enter')done(inp.value.trim())};d.onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;done(b.dataset.r==='1'?inp.value.trim():null)}})}
+function vClasses(){
+  const L=S.settings.classes,cnt=c=>liveStu().filter(s=>s.cls===c).length;
+  let h=pageHead('জামাত সাজান',bn(L.length)+'টি জামাত')+'<main>';
+  h+='<div class="card"><form id="fAddCls" style="display:flex;gap:8px"><input class="inp" name="n" placeholder="নতুন জামাতের নাম" style="flex:1"><button class="btn">যোগ করুন</button></form><div class="hint" style="margin:8px 0 0">অ্যাপের দেওয়া জামাতগুলোও বদলানো, সরানো বা মোছা যায়। ⬆⬇ দিয়ে ক্রম সাজান — ছাত্র তালিকায় এই ক্রমেই দেখাবে।</div></div>';
+  h+='<div class="list">'+L.map((c,i)=>{const n=cnt(c);return '<div class="it" style="gap:6px"><span class="tx"><span class="t1" style="display:block;white-space:normal">'+esc(c)+'</span><span class="t2" style="display:block">'+(n?bn(n)+' জন ছাত্র':'কোনো ছাত্র নেই')+'</span></span>'+
+    '<button class="ib" style="color:var(--mut)" data-act="clsUp" data-i="'+i+'" aria-label="উপরে"'+(i===0?' disabled':'')+'>⬆</button><button class="ib" style="color:var(--mut)" data-act="clsDown" data-i="'+i+'" aria-label="নিচে"'+(i===L.length-1?' disabled':'')+'>⬇</button>'+
+    '<button class="ib" style="color:var(--g2)" data-act="clsRen" data-i="'+i+'" aria-label="নাম বদলান">✏️</button><button class="ib" style="color:var(--red)" data-act="clsDel" data-i="'+i+'" aria-label="মুছুন">🗑️</button></div>'}).join('')+'</div>';
+  return h+'</main>'}
+function bindClasses(){const f=$('#fAddCls');if(!f)return;f.onsubmit=e=>{e.preventDefault();const n=String(new FormData(f).get('n')||'').trim().replace(/\s+/g,' ');if(!n)return toast('নাম লিখুন');if(S.settings.classes.some(c=>c.toLowerCase()===n.toLowerCase()))return toast('এই নামে জামাত আগে থেকেই আছে');S.settings.classes.push(n);log('নতুন জামাত: '+n);save();refreshPage();toast('যোগ হয়েছে')}}
+async function clsAct(act,i){const L=S.settings.classes,c=L[i];if(c===undefined)return;
+  if(act==='clsUp'&&i>0){[L[i-1],L[i]]=[L[i],L[i-1]];save();refreshPage();return}
+  if(act==='clsDown'&&i<L.length-1){[L[i+1],L[i]]=[L[i],L[i+1]];save();refreshPage();return}
+  if(act==='clsRen'){const n=await askText('"'+c+'" জামাতের নতুন নাম লিখুন। এই জামাতের সব ছাত্রের জামাতও বদলে যাবে।',c);if(n===null)return;const nn=n.replace(/\s+/g,' ');if(!nn)return toast('নাম খালি রাখা যাবে না');if(nn===c)return;
+    if(L.some((x,j)=>j!==i&&x.toLowerCase()===nn.toLowerCase()))return toast('এই নামে জামাত আগে থেকেই আছে');
+    L[i]=nn;let k=0;for(const s of S.students)if(s.cls===c){s.cls=nn;k++}if(stuCls===c)stuCls=nn;log('জামাতের নাম বদল: '+c+' → '+nn);save();refreshPage();render();toast('নাম বদলানো হয়েছে'+(k?' ('+bn(k)+' জন ছাত্রসহ)':''));return}
+  if(act==='clsDel'){const n=liveStu().filter(s=>s.cls===c).length;if(n){await ask('"'+c+'" জামাতে '+bn(n)+' জন ছাত্র আছে। আগে তাদের অন্য জামাতে দিন (ছাত্রের পাতা → তথ্য বদলান), তারপর মুছুন।','বুঝেছি',false,'ঠিক আছে');return}
+    if(L.length<=1)return toast('অন্তত একটি জামাত থাকতে হবে');
+    if(!(await ask('"'+c+'" জামাতটি তালিকা থেকে মুছবেন?','মুছুন',true)))return;L.splice(i,1);if(stuCls===c)stuCls='';log('জামাত মোছা: '+c);save();refreshPage();render();toast('মুছে ফেলা হয়েছে')}}
 function vTrash(){const items=[];for(const s of S.students)if(s.del)items.push({k:'s',id:s.id,t:'ছাত্র: '+s.name,d:s.delAt});for(const p of S.payments)if(p.del)items.push({k:'p',id:p.id,t:'রসিদ '+bn(p.rno)+': '+stuName(p.sid)+' '+money(p.amount),d:p.delAt});for(const e of S.entries)if(e.del)items.push({k:'e',id:e.id,t:(e.type==='in'?'আয়: ':'ব্যয়: ')+e.cat+' '+money(e.amount),d:e.delAt});
   items.sort((a,b)=>(b.d||0)-(a.d||0));
   return pageHead('মুছে ফেলা তালিকা')+'<main>'+(items.length?'<div class="list">'+items.map(x=>'<div class="it"><span class="tx"><span class="t1" style="display:block;white-space:normal">'+esc(x.t)+'</span></span><button class="btn sec" style="min-height:40px;padding:0 12px" data-act="restoreItem" data-k="'+x.k+'" data-id="'+x.id+'">ফেরত আনুন</button></div>').join('')+'</div>':'<div class="card"><div class="empty">কিছু মোছা হয়নি</div></div>')+'</main>'}
 function vLogs(){return pageHead('পরিবর্তনের রেকর্ড')+'<main>'+(S.log.length?'<div class="list">'+S.log.slice(0,300).map(l=>{const d=new Date(l.t);return '<div class="it"><span class="tx"><span class="t1" style="display:block;white-space:normal;font-weight:500">'+esc(l.msg)+'</span><span class="t2" style="display:block">'+dLabel(d.toISOString().slice(0,10))+' · '+bn(pad2(d.getHours())+':'+pad2(d.getMinutes()))+'</span></span></div>'}).join('')+'</div>':'<div class="card"><div class="empty">কোনো রেকর্ড নেই</div></div>')+'</main>'}
 
-function bindSettingsForms(){const fl=$('#fLogin');if(fl)fl.onsubmit=async e=>{e.preventDefault();const F=new FormData(e.target);await cloudLogin(String(F.get('em')).trim(),String(F.get('pw')))};const f1=$('#fSet');if(f1)f1.onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);S.settings.name=F.get('name').trim();S.settings.address=F.get('address').trim();S.settings.autoLock=+F.get('autoLock');S.settings.hijriAdj=+F.get('hijriAdj')||0;save();refreshPage();render();toast('সংরক্ষণ হয়েছে')};
-  const f2=$('#fLists');if(f2)f2.onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);const sp=k=>F.get(k).split('\n').map(x=>x.trim()).filter(Boolean);const c=sp('classes'),i=sp('inCats'),o=sp('outCats');if(!c.length||!i.length||!o.length)return toast('তালিকা খালি রাখা যাবে না');S.settings.classes=c;S.settings.inCats=i;S.settings.outCats=o;save();toast('সংরক্ষণ হয়েছে')}}
+function bindSettingsForms(){bindClasses();const fl=$('#fLogin');if(fl)fl.onsubmit=async e=>{e.preventDefault();const F=new FormData(e.target);await cloudLogin(String(F.get('em')).trim(),String(F.get('pw')))};const f1=$('#fSet');if(f1)f1.onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);S.settings.name=F.get('name').trim();S.settings.address=F.get('address').trim();S.settings.autoLock=+F.get('autoLock');S.settings.hijriAdj=+F.get('hijriAdj')||0;save();refreshPage();render();toast('সংরক্ষণ হয়েছে')};
+  const f2=$('#fLists');if(f2)f2.onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);const sp=k=>F.get(k).split('\n').map(x=>x.trim()).filter(Boolean);const i=sp('inCats'),o=sp('outCats');if(!i.length||!o.length)return toast('তালিকা খালি রাখা যাবে না');S.settings.inCats=i;S.settings.outCats=o;save();toast('সংরক্ষণ হয়েছে')}}
 
 const backupText=()=>JSON.stringify(Object.assign({},S,{sec:undefined,sync:undefined,app:'madrasa-hisab',exported:new Date().toISOString()}));
 async function backupDrive(){const txt=backupText();const name='madrasa-hisab-backup-'+todayISO()+'.txt';let file=null;try{file=new File([txt],name,{type:'text/plain'})}catch(_){}
@@ -771,6 +795,8 @@ document.addEventListener('click',async e=>{
     case 'restore':$('#fileIn').click();break;
     case 'trash':openPage(vTrash);break;
     case 'logs':openPage(vLogs);break;
+    case 'classes':openPage(vClasses);break;
+    case 'clsUp':case 'clsDown':case 'clsRen':case 'clsDel':clsAct(act,+a.dataset.i);break;
     case 'cal':calM=curM();openPage(vCal);break;
     case 'calM':calM=addM(calM,+a.dataset.k);refreshPage();break;
     case 'calDay':toast(wday(a.dataset.d)+', '+dLabel(a.dataset.d)+' — '+hLabel(a.dataset.d));break;
