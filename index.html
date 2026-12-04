@@ -10,7 +10,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<style>html{background:#0b4d3b}</style>
 <style>
 /* VOICE: শান্ত, ভরসার খাতা — হিসাবরক্ষকের মতো পরিষ্কার
    IDEA: মাদ্রাসার পুরনো হিসাবের খাতা, এখন ফোনে
@@ -172,7 +174,7 @@ textarea.inp{height:auto;min-height:110px;padding:10px 12px;line-height:1.5}
 </style>
 </head>
 <body>
-<div id="lock" class="pat"></div>
+<div id="lock" class="pat"><div class="seal"><svg width="52" height="52" viewBox="0 0 48 48" fill="none"><use href="#i-star"/></svg></div><h1>মাদ্রাসা হিসাব</h1></div>
 <header class="top pat" id="hdr">
   <div style="flex:1;overflow:hidden"><h1 id="hName">মাদ্রাসা হিসাব</h1><small id="hSub"></small></div>
   <button class="ib" data-act="lockNow" aria-label="লক করুন"><svg class="i"><use href="#i-lock"/></svg></button>
@@ -537,7 +539,7 @@ function vSettings(){
   h+='<h2>অন্যান্য</h2><div class="list"><button class="it" data-act="cal"><span class="tx"><span class="t1" style="display:block">হিজরি ক্যালেন্ডার</span><span class="t2" style="display:block">ইংরেজি ও আরবি মাসের তারিখ একসাথে</span></span></button><button class="it" data-act="trash"><span class="tx"><span class="t1" style="display:block">মুছে ফেলা তালিকা</span><span class="t2" style="display:block">'+bn(trash)+'টি — এখান থেকে ফেরত আনা যায়</span></span></button><button class="it" data-act="logs"><span class="tx"><span class="t1" style="display:block">পরিবর্তনের রেকর্ড</span><span class="t2" style="display:block">কখন কী লেখা বা বদলানো হয়েছে</span></span></button></div>';
   const sc=sampleCount();if(sc.st||sc.en)h+='<h2>নমুনা তথ্য</h2><div class="card"><div class="hint" style="margin:0 0 10px">পরীক্ষার জন্য যোগ করা '+bn(sc.st)+' জন নমুনা ছাত্র আর '+bn(sc.en)+'টি নমুনা আয়-ব্যয় খাতায় আছে।</div><button class="btn full" data-act="rmSample">নমুনা তথ্য মুছে ফেলুন</button></div>';
   h+='<div class="btns"><button class="btn sec full" style="color:var(--red)" data-act="resetAll">সব হিসাব মুছে নতুন করে শুরু</button></div>';
-  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.৭'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
+  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.৮'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
   return h+'</main>';
 }
 
