@@ -529,7 +529,7 @@ function vSettings(){
   const st=S.settings;
   let h=pageHead('সেটিংস')+'<main>';
   h+='<h2>মাদ্রাসার তথ্য</h2><div class="card"><form id="fSet"><label class="f"><span>মাদ্রাসার নাম</span><input class="inp" name="name" value="'+esc(st.name)+'"></label><label class="f"><span>ঠিকানা</span><input class="inp" name="address" value="'+esc(st.address)+'"></label><label class="f"><span>কত মিনিট কিছু না করলে লক হবে</span><select class="inp" name="autoLock">'+[1,3,5,10,30].map(n=>'<option value="'+n+'" '+(+st.autoLock===n?'selected':'')+'>'+bn(n)+' মিনিট</option>').join('')+'</select></label><label class="f"><span>হিজরি তারিখ সমন্বয় (চাঁদ দেখা অনুযায়ী)</span><select class="inp" name="hijriAdj">'+[-2,-1,0,1,2].map(n=>'<option value="'+n+'" '+(+(st.hijriAdj||0)===n?'selected':'')+'>'+(n>0?bn(n)+' দিন যোগ':n<0?bn(-n)+' দিন বিয়োগ':'কোনো সমন্বয় নেই')+'</option>').join('')+'</select></label><div class="hint">আজ হিজরি: '+hLabel(todayISO())+' — বাংলাদেশের তারিখের সাথে না মিললে সমন্বয় করুন।</div><button class="btn full">সংরক্ষণ</button></form></div>';
-  h+='<h2>অনলাইন ব্যাকআপ (সার্ভার)</h2>'+syncCard();
+  preloadGis();h+='<h2>Google Drive ব্যাকআপ (স্বয়ংক্রিয়)</h2>'+syncCard();
   h+='<h2>নিরাপত্তা</h2><div class="list"><button class="it" data-act="changePin"><span class="tx"><span class="t1" style="display:block">PIN বদলান</span><span class="t2" style="display:block">পুরনো PIN লাগবে</span></span></button><button class="it" data-act="newRec"><span class="tx"><span class="t1" style="display:block">নতুন রিকভারি কোড</span><span class="t2" style="display:block">PIN ভুলে গেলে এটা লাগে</span></span></button></div>';
   h+='<h2>ব্যাকআপ</h2><div class="card"><div class="hint" style="margin:0 0 10px">শেষ ব্যাকআপ: '+(st.lastBackup?timeLabel(st.lastBackup):'কখনো নেওয়া হয়নি')+'। সপ্তাহে একবার Google Drive-এ পাঠান।</div><button class="btn full" data-act="backupDrive">Google Drive-এ ব্যাকআপ পাঠান</button><div class="hint" style="margin:8px 0 0">চাপলে শেয়ার মেনু খুলবে, সেখানে <b>Drive</b> বেছে <b>Save</b> চাপুন।</div><div class="btns"><button class="btn sec" data-act="backup">ফোনে ফাইল নামান</button><button class="btn sec" data-act="restore">ফেরত আনুন</button></div></div>';
   h+='<h2>তালিকা সাজান</h2><div class="card"><form id="fLists"><button type="button" class="btn sec full" data-act="classes" style="margin-bottom:14px">জামাত সাজান ('+bn(st.classes.length)+'টি) ›</button><label class="f"><span>আয়ের খাত</span><textarea class="inp" name="inCats">'+esc(st.inCats.join('\n'))+'</textarea></label><label class="f"><span>ব্যয়ের খাত</span><textarea class="inp" name="outCats">'+esc(st.outCats.join('\n'))+'</textarea></label><button class="btn full">সংরক্ষণ</button></form></div>';
@@ -537,7 +537,7 @@ function vSettings(){
   h+='<h2>অন্যান্য</h2><div class="list"><button class="it" data-act="cal"><span class="tx"><span class="t1" style="display:block">হিজরি ক্যালেন্ডার</span><span class="t2" style="display:block">ইংরেজি ও আরবি মাসের তারিখ একসাথে</span></span></button><button class="it" data-act="trash"><span class="tx"><span class="t1" style="display:block">মুছে ফেলা তালিকা</span><span class="t2" style="display:block">'+bn(trash)+'টি — এখান থেকে ফেরত আনা যায়</span></span></button><button class="it" data-act="logs"><span class="tx"><span class="t1" style="display:block">পরিবর্তনের রেকর্ড</span><span class="t2" style="display:block">কখন কী লেখা বা বদলানো হয়েছে</span></span></button></div>';
   const sc=sampleCount();if(sc.st||sc.en)h+='<h2>নমুনা তথ্য</h2><div class="card"><div class="hint" style="margin:0 0 10px">পরীক্ষার জন্য যোগ করা '+bn(sc.st)+' জন নমুনা ছাত্র আর '+bn(sc.en)+'টি নমুনা আয়-ব্যয় খাতায় আছে।</div><button class="btn full" data-act="rmSample">নমুনা তথ্য মুছে ফেলুন</button></div>';
   h+='<div class="btns"><button class="btn sec full" style="color:var(--red)" data-act="resetAll">সব হিসাব মুছে নতুন করে শুরু</button></div>';
-  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.৬'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
+  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.৭'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
   return h+'</main>';
 }
 
@@ -566,7 +566,7 @@ function vTrash(){const items=[];for(const s of S.students)if(s.del)items.push({
   return pageHead('মুছে ফেলা তালিকা')+'<main>'+(items.length?'<div class="list">'+items.map(x=>'<div class="it"><span class="tx"><span class="t1" style="display:block;white-space:normal">'+esc(x.t)+'</span></span><button class="btn sec" style="min-height:40px;padding:0 12px" data-act="restoreItem" data-k="'+x.k+'" data-id="'+x.id+'">ফেরত আনুন</button></div>').join('')+'</div>':'<div class="card"><div class="empty">কিছু মোছা হয়নি</div></div>')+'</main>'}
 function vLogs(){return pageHead('পরিবর্তনের রেকর্ড')+'<main>'+(S.log.length?'<div class="list">'+S.log.slice(0,300).map(l=>{const d=new Date(l.t);return '<div class="it"><span class="tx"><span class="t1" style="display:block;white-space:normal;font-weight:500">'+esc(l.msg)+'</span><span class="t2" style="display:block">'+dLabel(d.toISOString().slice(0,10))+' · '+bn(pad2(d.getHours())+':'+pad2(d.getMinutes()))+'</span></span></div>'}).join('')+'</div>':'<div class="card"><div class="empty">কোনো রেকর্ড নেই</div></div>')+'</main>'}
 
-function bindSettingsForms(){bindClasses();const fl=$('#fLogin');if(fl)fl.onsubmit=async e=>{e.preventDefault();const F=new FormData(e.target);await cloudLogin(String(F.get('em')).trim(),String(F.get('pw')))};const f1=$('#fSet');if(f1)f1.onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);S.settings.name=F.get('name').trim();S.settings.address=F.get('address').trim();S.settings.autoLock=+F.get('autoLock');S.settings.hijriAdj=+F.get('hijriAdj')||0;save();refreshPage();render();toast('সংরক্ষণ হয়েছে')};
+function bindSettingsForms(){bindClasses();const f1=$('#fSet');if(f1)f1.onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);S.settings.name=F.get('name').trim();S.settings.address=F.get('address').trim();S.settings.autoLock=+F.get('autoLock');S.settings.hijriAdj=+F.get('hijriAdj')||0;save();refreshPage();render();toast('সংরক্ষণ হয়েছে')};
   const f2=$('#fLists');if(f2)f2.onsubmit=e=>{e.preventDefault();const F=new FormData(e.target);const sp=k=>F.get(k).split('\n').map(x=>x.trim()).filter(Boolean);const i=sp('inCats'),o=sp('outCats');if(!i.length||!o.length)return toast('তালিকা খালি রাখা যাবে না');S.settings.inCats=i;S.settings.outCats=o;save();toast('সংরক্ষণ হয়েছে')}}
 
 const backupText=()=>JSON.stringify(Object.assign({},S,{sec:undefined,sync:undefined,app:'madrasa-hisab',exported:new Date().toISOString()}));
@@ -633,80 +633,74 @@ function vCal(){
    '<div class="legend" style="margin-top:12px"><span>বড় সংখ্যা: ইংরেজি তারিখ</span><span style="color:var(--gold)">ছোট সোনালি সংখ্যা: হিজরি তারিখ</span><span><i style="background:var(--gold)"></i>হিজরি মাসের ১ তারিখ</span></div>'+
    '<div class="hint" style="margin-top:12px">চাঁদ দেখার উপর নির্ভর করে বাংলাদেশের তারিখ এক দিন আগে-পরে হতে পারে। মিল না হলে <b>সেটিংস → হিজরি তারিখ সমন্বয়</b> থেকে ঠিক করে নিন।</div></main>'}
 
-/* ============ অনলাইন সিঙ্ক (Firebase) ============ */
-const FB_CFG={apiKey:"AIzaSyBTLmdg-jx8_19TaDoqmMENzvPiLhXIpyk",authDomain:"madrasa-hisab-e4ea7.firebaseapp.com",projectId:"madrasa-hisab-e4ea7",storageBucket:"madrasa-hisab-e4ea7.firebasestorage.app",messagingSenderId:"36028290412",appId:"1:36028290412:web:0c59eff598ecbde7ab0f49"};
-const FBV='10.12.2',CHUNK=250000;
-let fb=null,fbUser=null,syncBusy=false,pushT=null,syncErr='';
-async function cloudInit(){
-  if(fb)return fb;
-  const base='https://www.gstatic.com/firebasejs/'+FBV+'/';
-  const [A,AU,F]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
-  const app=A.initializeApp(FB_CFG);const auth=AU.getAuth(app);const fdb=F.getFirestore(app);
-  fb={AU,F,auth,db:fdb};
-  await new Promise(res=>{let first=true;AU.onAuthStateChanged(auth,u=>{fbUser=u;if(u){S.sync.email=u.email;S.sync.uid=u.uid}refreshSyncUI();if(first){first=false;res()}})});
-  return fb;
-}
-const fbErr=e=>{const c=(e&&e.code)||'';return fbMsg(e,c)+(c?' ['+c+']':'')};
-const fbMsg=(e,c)=>{
-  if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c))return 'ইমেইল বা পাসওয়ার্ড ভুল';
-  if(/network|unavailable/.test(c)||!navigator.onLine)return 'নেট সংযোগ নেই';
-  if(/too-many-requests/.test(c))return 'অনেকবার ভুল হয়েছে, কিছুক্ষণ পরে চেষ্টা করুন';
-  if(/permission-denied/.test(c))return 'সার্ভারের নিরাপত্তা নিয়ম (Rules) ঠিক নেই';
-  if(/user-disabled/.test(c))return 'এই অ্যাকাউন্ট বন্ধ করা আছে';
-  return 'সার্ভারে সংযোগ হয়নি'};
-function cloudData(){const d={};for(const k of ['v','settings','students','payments','entries','log'])d[k]=S[k];return d}
-const metaRef=()=>fb.F.doc(fb.db,'madrasa',fbUser.uid,'state','meta');
-async function getMeta(){const m=await fb.F.getDoc(metaRef());return m.exists()?m.data():null}
-async function push(){
-  const {F,db:fdb}=fb;const txt=JSON.stringify(cloudData());const n=Math.max(1,Math.ceil(txt.length/CHUNK));const at=Date.now();
-  const b=F.writeBatch(fdb);for(let i=0;i<n;i++)b.set(F.doc(fdb,'madrasa',fbUser.uid,'state','c'+i),{d:txt.slice(i*CHUNK,(i+1)*CHUNK)});
-  b.set(metaRef(),{n,at,dev:devId(),size:txt.length,name:S.settings.name||''});await b.commit();
-  S.sync.lastAt=at;S.sync.dirty=false;S.sync.okAt=at;applying=true;save(true);applying=false;
-}
-async function pull(meta){
-  const {F,db:fdb}=fb;let txt='';for(let i=0;i<meta.n;i++){const c=await F.getDoc(F.doc(fdb,'madrasa',fbUser.uid,'state','c'+i));if(!c.exists())throw {code:'missing-chunk'};txt+=c.data().d}
-  const d=JSON.parse(txt);const sec=S.sec,sy=S.sync;S=Object.assign(blank(),d);S.sec=sec;S.sync=sy;
-  S.sync.lastAt=meta.at;S.sync.dirty=false;S.sync.okAt=Date.now();applying=true;save(true);applying=false;render();refreshPage();
-}
-function devId(){if(!S.sync.dev)S.sync.dev=uid();return S.sync.dev}
-const hasData=()=>S.students.length+S.payments.length+S.entries.length>0;
-async function syncCheck(manual){
-  if(syncBusy||locked)return;if(!S.sync||!S.sync.email){if(manual)toast('আগে লগইন করুন');return}
+/* ============ Google Drive ব্যাকআপ ============ */
+const GCID='1072817576364-e8q8s4pen2tlkalu05dcs8nu4ap8hpis.apps.googleusercontent.com',GSCOPE='https://www.googleapis.com/auth/drive.file',GFOLDER='Madrasa Hisab',GFILE='madrasa-hisab-backup.json';
+let gTok=null,gTokExp=0,syncBusy=false,pushT=null,syncErr='',needAuth=false;
+function loadGis(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();let s=document.getElementById('gis');if(!s){s=document.createElement('script');s.id='gis';s.src='https://accounts.google.com/gsi/client';document.head.appendChild(s)}s.addEventListener('load',()=>res());s.addEventListener('error',()=>rej(new Error('gis')))})}
+function preloadGis(){if(!framed&&navigator.onLine)loadGis().catch(()=>{})}
+function getToken(interactive){
+  if(gTok&&Date.now()<gTokExp-60000)return Promise.resolve(gTok);
+  if(!interactive)return Promise.resolve(null);
+  if(!(window.google&&google.accounts&&google.accounts.oauth2)){preloadGis();return Promise.reject(new Error('gis-wait'))}
+  return new Promise((res,rej)=>{const D=S.sync.drive;
+    const c=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GSCOPE,prompt:(D&&D.granted)?'':'consent',callback:r=>{if(r.error)return rej(new Error(r.error));gTok=r.access_token;gTokExp=Date.now()+(r.expires_in||3600)*1000;res(gTok)},error_callback:e=>rej(new Error((e&&e.type)||'popup'))});
+    c.requestAccessToken()})}
+async function gfetch(url,tok,opt){const r=await fetch(url,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+tok},(opt&&opt.headers)||{})}));if(!r.ok){const e=new Error('http'+r.status);e.status=r.status;throw e}return r}
+const gq=s=>encodeURIComponent(s);
+async function ensureFolder(tok){const D=S.sync.drive;
+  if(D.folderId){try{const j=await(await gfetch('https://www.googleapis.com/drive/v3/files/'+D.folderId+'?fields=id,trashed',tok)).json();if(!j.trashed)return D.folderId}catch(e){if(e.status!==404)throw e}}
+  const j=await(await gfetch('https://www.googleapis.com/drive/v3/files?q='+gq("name='"+GFOLDER+"' and mimeType='application/vnd.google-apps.folder' and trashed=false")+'&fields=files(id)',tok)).json();
+  let id=j.files&&j.files[0]&&j.files[0].id;
+  if(!id){const c=await(await gfetch('https://www.googleapis.com/drive/v3/files?fields=id',tok,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:GFOLDER,mimeType:'application/vnd.google-apps.folder'})})).json();id=c.id}
+  D.folderId=id;return id}
+async function findFile(tok,fid){const j=await(await gfetch('https://www.googleapis.com/drive/v3/files?q='+gq("name='"+GFILE+"' and '"+fid+"' in parents and trashed=false")+'&orderBy=modifiedTime%20desc&fields=files(id,modifiedTime)',tok)).json();return j.files&&j.files[0]||null}
+async function drivePush(tok){const D=S.sync.drive,fid=await ensureFolder(tok),txt=backupText();let f=D.fileId?{id:D.fileId}:await findFile(tok,fid);
+  if(f){try{await gfetch('https://www.googleapis.com/upload/drive/v3/files/'+f.id+'?uploadType=media',tok,{method:'PATCH',headers:{'Content-Type':'application/json; charset=UTF-8'},body:txt});D.fileId=f.id}catch(e){if(e.status!==404)throw e;f=null;D.fileId=null}}
+  if(!f){const b='mh'+Date.now();const body='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:GFILE,parents:[fid]})+'\r\n--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+txt+'\r\n--'+b+'--';
+    const j=await(await gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',tok,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body})).json();D.fileId=j.id}
+  const at=Date.now();D.okAt=at;S.sync.dirty=false;S.settings.lastBackup=at;applying=true;save(true);applying=false}
+const driveErr=e=>{const m=(e&&e.message)||'';if(!navigator.onLine||/Failed to fetch|NetworkError/i.test(m))return 'নেট সংযোগ নেই';if(e.status===401)return 'অনুমতির সময় শেষ — আবার চাপুন';if(e.status===403)return 'Drive-এ অনুমতি নেই বা সীমা শেষ';if(/popup/.test(m))return 'Google-এর উইন্ডো খোলেনি — আবার চাপুন';if(/access_denied/.test(m))return 'অনুমতি দেওয়া হয়নি';if(/gis/.test(m))return 'Google-এর সাথে যোগাযোগ হয়নি — নেট দেখে আবার চাপুন';return 'ব্যাকআপ হয়নি ['+(e.status||m)+']'};
+async function driveRun(manual,tryAuth){
+  if(syncBusy||locked)return;const D=S.sync&&S.sync.drive;if(!D){if(manual)toast('আগে Drive সংযুক্ত করুন');return}
   if(!navigator.onLine){if(manual)toast('নেট সংযোগ নেই');refreshSyncUI();return}
+  if(!manual&&!S.sync.dirty)return;
   syncBusy=true;syncErr='';refreshSyncUI();
-  try{await cloudInit();if(!fbUser){syncBusy=false;refreshSyncUI();return}
-    const meta=await getMeta();
-    if(!meta){await push();if(manual)toast('সার্ভারে হিসাব পাঠানো হয়েছে')}
-    else if(meta.at===S.sync.lastAt){if(S.sync.dirty){await push();if(manual)toast('সিঙ্ক হয়েছে')}else if(manual)toast('সব হিসাব সিঙ্ক করা আছে')}
-    else if(!S.sync.dirty&&(S.sync.lastAt||!hasData())){await pull(meta);toast('সার্ভার থেকে নতুন হিসাব আনা হয়েছে')}
-    else{syncBusy=false;const takeCloud=await ask('এই ফোনে আর সার্ভারে আলাদা আলাদা নতুন হিসাব আছে ('+(meta.name||'')+', সার্ভারে শেষ পরিবর্তন '+timeLabel(meta.at)+')। কোনটা রাখবেন? অন্যটার জায়গায় এটা বসবে।','সার্ভারেরটা রাখুন',false,'এই ফোনেরটা রাখুন');syncBusy=true;
-      if(takeCloud){await pull(meta);toast('সার্ভারের হিসাব আনা হয়েছে')}else{await push();toast('এই ফোনের হিসাব সার্ভারে পাঠানো হয়েছে')}}
-  }catch(e){syncErr=fbErr(e);if(manual)toast(syncErr)}
-  syncBusy=false;refreshSyncUI();
-}
-function schedulePush(){if(!S.sync||!S.sync.email)return;clearTimeout(pushT);pushT=setTimeout(()=>syncCheck(),20000)}
-window.addEventListener('online',()=>{if(S.sync&&S.sync.email&&!locked)syncCheck()});
-async function cloudLogin(em,pw){
-  if(!em||!pw)return toast('ইমেইল ও পাসওয়ার্ড দিন');if(!navigator.onLine)return toast('নেট চালু করে আবার চেষ্টা করুন');
-  const b=$('#fLogin button');if(b){b.disabled=true;b.textContent='লগইন হচ্ছে…'}
-  try{await cloudInit();const c=await fb.AU.signInWithEmailAndPassword(fb.auth,em,pw);fbUser=c.user;S.sync.email=c.user.email;S.sync.uid=c.user.uid;S.sync.lastAt=S.sync.lastAt||null;
-    applying=true;save(true);applying=false;log('অনলাইন ব্যাকআপে লগইন: '+c.user.email);toast('লগইন হয়েছে');refreshPage();await syncCheck(true)}
-  catch(e){toast(e&&e.message&&/Failed to fetch|import/i.test(e.message)?'সার্ভারের ফাইল আনা যায়নি — নেট দেখে আবার চেষ্টা করুন':fbErr(e));if(b){b.disabled=false;b.textContent='লগইন করুন'}}
-}
-async function cloudLogout(){if(!(await ask('এই ফোন থেকে অনলাইন ব্যাকআপ বন্ধ করবেন? ফোনের হিসাব যেমন আছে তেমন থাকবে।','লগআউট')))return;
-  try{if(fb)await fb.AU.signOut(fb.auth)}catch(_){}fbUser=null;S.sync={dirty:false,dev:S.sync.dev};log('অনলাইন ব্যাকআপ থেকে লগআউট');applying=true;save(true);applying=false;refreshPage();render();toast('লগআউট হয়েছে')}
-async function cloudRestore(){if(!navigator.onLine)return toast('নেট সংযোগ নেই');try{await cloudInit();if(!fbUser)return toast('আগে লগইন করুন');const meta=await getMeta();if(!meta)return toast('সার্ভারে এখনো কোনো হিসাব নেই');
-  if(!(await ask('সার্ভারে রাখা হিসাব ('+timeLabel(meta.at)+') এই ফোনে আনবেন? ফোনের এখনকার হিসাবের জায়গায় এটা বসবে।','হ্যাঁ, আনুন',true)))return;await pull(meta);toast('সার্ভার থেকে হিসাব আনা হয়েছে')}catch(e){toast(fbErr(e))}}
+  try{const tok=await getToken(manual||tryAuth);if(!tok){needAuth=true;syncBusy=false;refreshSyncUI();return}
+    needAuth=false;await drivePush(tok);if(manual)toast('Drive-এ ব্যাকআপ হয়েছে')}
+  catch(e){if(e.status===401){gTok=null;needAuth=true}if(manual||!tryAuth)syncErr=driveErr(e);else needAuth=true;if(manual)toast(driveErr(e))}
+  syncBusy=false;refreshSyncUI()}
+function schedulePush(){if(!S.sync||!S.sync.drive)return;clearTimeout(pushT);pushT=setTimeout(()=>driveRun(false),15000)}
+window.addEventListener('online',()=>{if(S.sync&&S.sync.drive&&!locked)driveRun(false)});
+async function applyBackup(d){const sec=S.sec,sy=S.sync;S=Object.assign(blank(),d);S.sec=sec;S.sync=sy||{dirty:false};delete S.app;delete S.exported;log('Drive ব্যাকআপ থেকে তথ্য ফেরত আনা হয়েছে');S.sync.dirty=false;applying=true;save(true);applying=false;render();refreshPage()}
+async function driveConnect(){
+  if(framed)return toast('প্রিভিউতে Drive সংযোগ চলে না — ফোনের অ্যাপে করুন');
+  if(!navigator.onLine)return toast('নেট সংযোগ নেই');
+  try{const tok=await getToken(true);S.sync.drive={granted:1};
+    try{const a=await(await gfetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',tok)).json();if(a.user)S.sync.drive.email=a.user.emailAddress}catch(_){}
+    log('Google Drive সংযুক্ত করা হয়েছে');applying=true;save(true);applying=false;refreshPage();render();
+    const fid=await ensureFolder(tok),f=await findFile(tok,fid);
+    if(f){S.sync.drive.fileId=f.id;const useDrive=await ask('Drive-এর "'+GFOLDER+'" ফোল্ডারে আগের একটা ব্যাকআপ আছে ('+timeLabel(Date.parse(f.modifiedTime))+')। কোনটা রাখবেন? অন্যটার জায়গায় এটা বসবে।','Drive থেকে আনুন',false,'এই ফোনেরটা রাখুন');
+      if(useDrive){const d=await(await gfetch('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media',tok)).json();if(d.app!=='madrasa-hisab'||!Array.isArray(d.students))throw new Error('bad');await applyBackup(d);toast('Drive থেকে হিসাব আনা হয়েছে');return}}
+    await drivePush(tok);refreshPage();render();toast('Drive সংযুক্ত হয়েছে, প্রথম ব্যাকআপ হয়েছে')}
+  catch(e){refreshPage();toast(driveErr(e))}}
+async function driveRestore(){
+  try{const tok=await getToken(true);const fid=await ensureFolder(tok),f=await findFile(tok,fid);if(!f)return toast('Drive-এ এখনো কোনো ব্যাকআপ নেই');
+    if(!(await ask('Drive-এর ব্যাকআপ ('+timeLabel(Date.parse(f.modifiedTime))+') এই ফোনে আনবেন? ফোনের এখনকার হিসাবের জায়গায় এটা বসবে।','হ্যাঁ, আনুন',true)))return;
+    const d=await(await gfetch('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media',tok)).json();if(d.app!=='madrasa-hisab'||!Array.isArray(d.students))return toast('এটা সঠিক ব্যাকআপ ফাইল না');
+    await applyBackup(d);toast('Drive থেকে হিসাব আনা হয়েছে')}catch(e){toast(driveErr(e))}}
+async function driveOff(){if(!(await ask('এই ফোন থেকে Drive সংযোগ বন্ধ করবেন? ফোনের হিসাব আর Drive-এর ব্যাকআপ যেমন আছে তেমন থাকবে।','সংযোগ বন্ধ')))return;
+  try{if(gTok&&window.google&&google.accounts)google.accounts.oauth2.revoke(gTok,()=>{})}catch(_){}gTok=null;needAuth=false;S.sync={dirty:false,dev:S.sync.dev};log('Google Drive সংযোগ বন্ধ করা হয়েছে');applying=true;save(true);applying=false;refreshPage();render();toast('সংযোগ বন্ধ হয়েছে')}
+
 function timeLabel(t){if(!t)return 'কখনো না';const d=new Date(t);const iso=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());return dLabel(iso)+', '+bn(pad2(d.getHours())+':'+pad2(d.getMinutes()))}
-function syncChip(){if(!S.sync||!S.sync.email)return '';const t=syncBusy?'☁ সিঙ্ক হচ্ছে…':syncErr?'☁ সিঙ্ক হয়নি':S.sync.dirty?'☁ সিঙ্ক বাকি':'☁ সিঙ্ক হয়েছে';return '<span id="syncChip">'+t+'</span>'}
+function syncChip(){const D=S.sync&&S.sync.drive;if(!D)return '';const t=syncBusy?'☁ ব্যাকআপ হচ্ছে…':syncErr?'☁ ব্যাকআপ হয়নি — চাপুন':needAuth?'☁ ব্যাকআপ বাকি — চাপুন':S.sync.dirty?'☁ ব্যাকআপ বাকি':'☁ Drive-এ আছে';return '<span id="syncChip" data-act="driveNow" style="cursor:pointer">'+t+'</span>'}
 function syncCard(){
-  if(framed)return '<div class="card"><div class="hint" style="margin:0">প্রিভিউতে অনলাইন ব্যাকআপ চলে না। ফোনে ইনস্টল করা অ্যাপে এটা পাবেন।</div></div>';
-  if(!S.sync||!S.sync.email)return '<div class="card"><div class="hint" style="margin:0 0 12px">মুহতামিম সাহেবের Firebase ইমেইল ও পাসওয়ার্ড দিয়ে একবার লগইন করুন। এরপর নেট থাকলেই হিসাব নিজে থেকে সার্ভারে জমা হবে, ফোন হারালেও হিসাব থাকবে।</div><form id="fLogin"><label class="f"><span>ইমেইল</span><input class="inp" name="em" type="email" autocomplete="username" inputmode="email"></label><label class="f"><span>পাসওয়ার্ড</span><input class="inp" name="pw" type="password" autocomplete="current-password"></label><button class="btn full">লগইন করুন</button></form></div>';
-  const st=syncBusy?'সিঙ্ক হচ্ছে…':syncErr?'<b style="color:var(--red)">'+esc(syncErr)+'</b>':!navigator.onLine?'নেট নেই — নেট এলে নিজে থেকে সিঙ্ক হবে':S.sync.dirty?'কিছু পরিবর্তন এখনো সার্ভারে যায়নি':'সব হিসাব সার্ভারে জমা আছে';
-  return '<div class="card"><div class="kv"><span style="color:var(--mut)">অ্যাকাউন্ট</span><b style="white-space:normal;text-align:end">'+esc(S.sync.email)+'</b></div><div class="kv"><span style="color:var(--mut)">শেষ সিঙ্ক</span><b>'+timeLabel(S.sync.okAt)+'</b></div><div class="hint" style="margin:10px 0 0" id="syncSt">'+st+'</div>'+
-  '<div class="btns"><button class="btn" data-act="syncNow">এখনই সিঙ্ক করুন</button></div><div class="btns"><button class="btn sec" data-act="cloudRestore">সার্ভার থেকে আনুন</button><button class="btn sec" data-act="cloudLogout">লগআউট</button></div></div>';
-}
-function refreshSyncUI(){const c=$('#syncChip');if(c){const t=syncChip();c.outerHTML=t||'<span id="syncChip"></span>'}if($('#syncSt')&&!$('#fLogin'))refreshPage()}
+  if(framed)return '<div class="card"><div class="hint" style="margin:0">প্রিভিউতে Drive সংযোগ চলে না। ফোনে ইনস্টল করা অ্যাপে এটা কাজ করবে।</div></div>';
+  const D=S.sync&&S.sync.drive;
+  if(!D)return '<div class="card"><div class="hint" style="margin:0 0 12px">একবার আপনার Google অ্যাকাউন্ট সংযুক্ত করুন। এরপর নেট থাকলে হিসাব নিজে থেকে আপনার Drive-এর <b>Madrasa Hisab</b> ফোল্ডারে জমা হবে। ফোন হারালে নতুন ফোনে অ্যাপ খুলে Drive থেকে হিসাব ফেরত আনা যাবে।</div><button class="btn full" data-act="driveConnect">Google Drive সংযুক্ত করুন</button><div class="hint" style="margin:10px 0 0">Google হয়তো "Google hasn’t verified this app" দেখাবে। তখন <b>Advanced</b> চেপে নিচের <b>Go to … (unsafe)</b> চাপুন, তারপর Drive ফাইলের অনুমতিতে <b>Continue</b>।</div></div>';
+  const st=syncBusy?'ব্যাকআপ হচ্ছে…':syncErr?'<b style="color:var(--red)">'+esc(syncErr)+'</b>':needAuth?'অনুমতির সময় শেষ — "এখনই ব্যাকআপ" চাপুন':!navigator.onLine?'নেট নেই — নেট এলে নিজে থেকে হবে':S.sync.dirty?'কিছু পরিবর্তন এখনো Drive-এ যায়নি':'সব হিসাব Drive-এ জমা আছে';
+  return '<div class="card">'+(D.email?'<div class="kv"><span style="color:var(--mut)">অ্যাকাউন্ট</span><b style="white-space:normal;text-align:end">'+esc(D.email)+'</b></div>':'')+'<div class="kv"><span style="color:var(--mut)">শেষ ব্যাকআপ</span><b>'+timeLabel(D.okAt)+'</b></div><div class="hint" style="margin:10px 0 0" id="syncSt">'+st+'</div>'+
+  '<div class="btns"><button class="btn" data-act="driveNow">এখনই ব্যাকআপ</button></div><div class="btns"><button class="btn sec" data-act="driveRestore">Drive থেকে আনুন</button><button class="btn sec" data-act="driveOff">সংযোগ বন্ধ</button></div></div>'}
+function refreshSyncUI(){const c=$('#syncChip');if(c){const t=syncChip();c.outerHTML=t||'<span id="syncChip"></span>'}if($('#syncSt'))refreshPage()}
 
 /* ============ লক স্ক্রিন ============ */
 let pinBuf='',lockMode='',tmpPin='',tmpName='',locked=true,lastAct=Date.now();
@@ -736,7 +730,7 @@ async function pinOk(){const p=pinBuf;const E=$('#pErr');
     S.sec=sec;if(first&&tmpName)S.settings.name=tmpName;log(first?'অ্যাপ চালু ও PIN ঠিক করা হয়েছে':'PIN বদলানো হয়েছে');await save(true);
     if(rec)showLock('showRec',rec);else{unlock();toast('নতুন PIN চালু হয়েছে')}return}
 }
-function unlock(){locked=false;lastAct=Date.now();$('#lock').classList.add('hide');$('#lock').innerHTML='';document.body.style.overflow='';render();setTimeout(()=>syncCheck(),400)}
+function unlock(){locked=false;lastAct=Date.now();$('#lock').classList.add('hide');$('#lock').innerHTML='';document.body.style.overflow='';render();setTimeout(()=>driveRun(false,true),400)}
 $('#lock').addEventListener('click',async e=>{const k=e.target.closest('[data-pk]');if(k){const v=k.dataset.pk;if(v==='del')pinBuf=pinBuf.slice(0,-1);else if(v==='ok'){await pinOk();return}else if(pinBuf.length<6)pinBuf+=v;const E=$('#pErr');if(E&&v!=='ok')E.textContent='';drawDots();return}
   const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
   if(act==='forgot')showLock('recover');else if(act==='lockBack')showLock('unlock');else if(act==='recDone'){toast('আলহামদুলিল্লাহ, সব ঠিক আছে');unlock()}else if(act==='cancelLock')unlock()});
@@ -801,9 +795,10 @@ document.addEventListener('click',async e=>{
     case 'calM':calM=addM(calM,+a.dataset.k);refreshPage();break;
     case 'calDay':toast(wday(a.dataset.d)+', '+dLabel(a.dataset.d)+' — '+hLabel(a.dataset.d));break;
     case 'restoreItem':{const arr=a.dataset.k==='s'?S.students:a.dataset.k==='p'?S.payments:S.entries;const x=arr.find(z=>z.id===id);if(x){if(a.dataset.k==='s'&&S.students.some(z=>!z.del&&z.roll===x.roll))x.roll=Math.max(...S.students.map(z=>+z.roll||0))+1;x.del=false;delete x.delAt;log('ফেরত আনা হয়েছে');save();refreshPage();render();toast('ফেরত আনা হয়েছে')}break}
-    case 'syncNow':syncCheck(true);break;
-    case 'cloudRestore':cloudRestore();break;
-    case 'cloudLogout':cloudLogout();break;
+    case 'driveNow':driveRun(true);break;
+    case 'driveConnect':driveConnect();break;
+    case 'driveRestore':driveRestore();break;
+    case 'driveOff':driveOff();break;
     case 'rmSample':removeSample();break;
     case 'resetAll':resetAll();break;
     case 'sample':if(await ask('কিছু নমুনা ছাত্র আর হিসাব যোগ করব? পরে চাইলে এগুলো মুছে দিতে পারবেন।','যোগ করুন'))sample();break;
@@ -822,10 +817,11 @@ document.addEventListener('input',e=>{
   if('serviceWorker' in navigator&&!framed&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
   if(!S.sync)S.sync={dirty:false};
   {const c=S.settings.classes;if(Array.isArray(c)&&!NURANI.some(x=>c.includes(x))){const i=c.indexOf('নূরানী');if(i>=0)c.splice(i,1,...NURANI);else c.unshift(...NURANI);save()}}
-  if(S.sync.email)cloudInit().catch(()=>{});
+  if(S.sync.email||S.sync.uid){S.sync={dirty:false,dev:S.sync.dev};save()}
+  if(S.sync.drive)preloadGis();
   render();
   if(!S.sec)showLock('welcome');else showLock('unlock');
-  window.__app={get S(){return S},acct,totals,cash,mStatus,parseNum,money,addM,setPinForTest:async p=>{tmpName='পরীক্ষা মাদ্রাসা';lockMode='set1';pinBuf=p;await pinOk();pinBuf=p;await pinOk()}};
+  window.__app={get S(){return S},save,driveConnect,driveRestore,driveRun,driveOff,openPage,vSettings,acct,totals,cash,mStatus,parseNum,money,addM,setPinForTest:async p=>{tmpName='পরীক্ষা মাদ্রাসা';lockMode='set1';pinBuf=p;await pinOk();pinBuf=p;await pinOk()}};
 })();
 }
 </script>
