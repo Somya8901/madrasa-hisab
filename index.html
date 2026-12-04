@@ -125,6 +125,9 @@ textarea.inp{height:auto;min-height:110px;padding:10px 12px;line-height:1.5}
 .st-paid{background:var(--grnbg);color:var(--grn)}.st-part{background:var(--ambbg);color:var(--amb)}.st-due{background:var(--redbg);color:var(--red)}.st-free{background:var(--blubg);color:var(--blu)}.st-none{background:var(--bg);color:var(--mut)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
+.yrbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.yrbar b{font-size:18px}.yrbar button{width:44px;height:44px;border:1.5px solid var(--line);border-radius:10px;font-size:22px;line-height:1}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.mgrid button{border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;font-size:15px;line-height:1.3;text-align:center;min-height:52px}.mgrid button small{display:block;font-size:12px;color:var(--mut)}
+.mgrid button.on{border-color:var(--g2);background:var(--grnbg);color:var(--grn);font-weight:700}.mgrid button.paid{background:var(--grnbg);color:var(--grn);opacity:.65}.mgrid button:disabled{opacity:.3}
 .mchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .mchips button{border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px;line-height:1.3;text-align:center;min-height:44px}
 .mchips button small{display:block;font-size:12px;color:var(--mut)}
@@ -400,6 +403,7 @@ const stuYear={};
 function smsLink(ph,body){return 'sms:'+encodeURIComponent(ph)+'?body='+encodeURIComponent(body)}
 function dueMsg(s){const d=acct(s).due;return 'আসসালামু আলাইকুম। '+(S.settings.name||'মাদ্রাসা')+' থেকে জানানো যাচ্ছে, '+s.name+'-এর '+(d>0.5?'বকেয়া বেতন '+money(d)+'। অনুগ্রহ করে পরিশোধ করুন।':'বেতন পরিশোধিত আছে। জাযাকাল্লাহ খাইরান।')}
 
+function monthSel(name,val){const a=[];for(let k=-36;k<=3;k++)a.push(addM(curM(),k));if(val&&!a.includes(val)){a.push(val);a.sort()}return '<select class="inp" name="'+name+'">'+a.map(m=>'<option value="'+m+'"'+(m===val?' selected':'')+'>'+mLabel(m)+'</option>').join('')+'</select>'}
 function stuForm(id){
   const s=id?S.students.find(x=>x.id===id):null;const f=s?feeAt(s,curM()):{fee:'',food:''};
   const nextRoll=Math.max(0,...S.students.map(x=>+x.roll||0))+1;
@@ -411,7 +415,7 @@ function stuForm(id){
   '<label class="f hide" id="newClsBox"><span>নতুন জামাতের নাম</span><input class="inp" name="newCls" id="newClsIn" placeholder="যেমন: তাইসির, শিশু শ্রেণি"></label>'+
   '<label class="f"><span>অভিভাবকের মোবাইল</span><input class="inp" name="phone" inputmode="tel" value="'+esc(s?.phone)+'" placeholder="০১৭XXXXXXXX"></label>'+
   '<div class="r2"><label class="f"><span>মাসিক বেতন (৳)</span><input class="inp" name="fee" inputmode="numeric" value="'+(f.fee!==''?bn(f.fee):'')+'"></label><label class="f"><span>মাসিক খোরাকি (৳)</span><input class="inp" name="food" inputmode="numeric" value="'+(f.food!==''?bn(f.food):'')+'" placeholder="না থাকলে খালি"></label></div>'+
-  (s?'<label class="f"><span>বেতন শুরুর মাস</span><input class="inp" type="month" name="start" value="'+s.start+'"></label><div class="hint">এর আগের মাসগুলোর বেতন ধরা হবে না। পুরনো খাতায় শোধ করা থাকলে চলতি মাস দিন।</div><label class="f"><span>নতুন বেতন কোন মাস থেকে কার্যকর</span><input class="inp" type="month" name="from" value="'+curM()+'"></label><div class="hint">আগের মাসগুলোর হিসাব পুরনো বেতনেই থাকবে।</div>':'<label class="f"><span>কোন মাস থেকে বেতন ধরা হবে</span><input class="inp" type="month" name="start" value="'+curM()+'"></label>')+
+  (s?'<label class="f"><span>বেতন শুরুর মাস</span>'+monthSel('start',s.start)+'</label><div class="hint">এর আগের মাসগুলোর বেতন ধরা হবে না। পুরনো খাতায় শোধ করা থাকলে চলতি মাস দিন।</div><label class="f"><span>নতুন বেতন কোন মাস থেকে কার্যকর</span>'+monthSel('from',curM())+'</label><div class="hint">আগের মাসগুলোর হিসাব পুরনো বেতনেই থাকবে।</div>':'<label class="f"><span>কোন মাস থেকে বেতন ধরা হবে</span>'+monthSel('start',curM())+'</label>')+
   '<label class="f"><span>ঠিকানা</span><input class="inp" name="addr" value="'+esc(s?.addr)+'"></label>'+
   '<label class="sw"><span><b>লিল্লাহ</b> (বিনা বেতনে পড়ে)</span><input type="checkbox" name="lillah" '+(s?.lillah?'checked':'')+'></label>'+
   '<div class="btns"><button type="button" class="btn sec" data-act="closeSheet">বাতিল</button><button class="btn">সংরক্ষণ</button></div></form>');
@@ -446,13 +450,24 @@ function payForm(sid){
   const opts=[];const lim=s.end||addM(curM(),6);
   for(const m of mRange(s.start,lim)){const x=a.months.find(z=>z.m===m);const c=x?x.c:chargeAt(s,m),p=x?x.paid:0;if(c-p>0.001)opts.push({m,left:c-p});if(opts.length>=18)break}
   let h='<h3>বেতন নিন — '+esc(s.name)+'</h3><div class="hint" style="margin-top:-8px">রোল '+bn(s.roll)+' · '+esc(s.cls)+' · '+(a.due>0.5?'<b style="color:var(--red)">বকেয়া '+money(a.due)+'</b>':'বকেয়া নেই')+'</div>';
-  if(opts.length)h+='<div style="font-size:14px;color:var(--mut);margin-bottom:6px">কোন মাস পর্যন্ত দিচ্ছে? (পুরনো মাস আগে শোধ হয়)</div><div class="mchips" id="mch">'+opts.map((o,i)=>'<button type="button" data-i="'+i+'" data-v="'+o.left+'">'+mShort(o.m)+'<small>'+money(o.left)+'</small></button>').join('')+'</div>';
+  const optMap={};opts.forEach((o,i)=>optMap[o.m]=Object.assign({i},o));
+  let yr=+(opts.length?opts[0].m:curM()).slice(0,4),selK=-1;
+  const mgrid=()=>{let g='<div class="yrbar"><button type="button" data-y="-1" aria-label="আগের বছর">‹</button><b>'+bn(yr)+'</b><button type="button" data-y="1" aria-label="পরের বছর">›</button></div><div class="mgrid">';
+    for(let k=0;k<12;k++){const m=yr+'-'+pad2(k+1),o=optMap[m],inR=m>=s.start&&m<=lim;let c='',sub='',d='';
+      if(!inR)d=' disabled';else if(!o){c='paid';sub='<small>✓ শোধ</small>'}else{sub='<small>'+money(o.left)+'</small>';if(o.i<=selK)c='on'}
+      g+='<button type="button" class="'+c+'" data-m="'+m+'"'+d+'>'+MN[k]+sub+'</button>'}
+    return g+'</div>'};
+  if(opts.length)h+='<div style="font-size:14px;color:var(--mut);margin-bottom:6px">কোন মাস পর্যন্ত দিচ্ছে? মাসে চাপুন (পুরনো মাস আগে শোধ হয়)</div><div id="mch">'+mgrid()+'</div>';
   else if(s.lillah)h+='<div class="warn">এই ছাত্র লিল্লাহ। চাইলে তবুও টাকা জমা নিতে পারেন।</div>';
   h+='<form id="fPay"><div class="r2"><label class="f"><span>টাকার পরিমাণ (৳) *</span><input class="inp" name="amount" id="pAmt" inputmode="numeric" required style="font-size:20px;font-weight:700"></label><label class="f"><span>তারিখ</span><input class="inp" type="date" name="date" value="'+todayISO()+'"></label></div>'+
   '<label class="f"><span>মন্তব্য (ঐচ্ছিক)</span><input class="inp" name="note" placeholder="যেমন: বাবা নিজে দিয়ে গেছেন"></label>'+
   '<div class="btns"><button type="button" class="btn sec" data-act="closeSheet">বাতিল</button><button class="btn">জমা নিন</button></div></form>';
   openSheet(h);
-  const mch=$('#mch');if(mch)mch.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.i;let sum=0;mch.querySelectorAll('button').forEach((x,i)=>{x.classList.toggle('on',i<=k);if(i<=k)sum+=+x.dataset.v});$('#pAmt').value=bn(Math.round(sum))};
+  const mch=$('#mch');if(mch)mch.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.y){yr+=+b.dataset.y;mch.innerHTML=mgrid();return}
+    const o=optMap[b.dataset.m];if(!o){toast('এই মাসের বেতন শোধ আছে');return}
+    selK=(selK===o.i)?o.i-1:o.i;let sum=0;for(let i=0;i<=selK;i++)sum+=opts[i].left;
+    $('#pAmt').value=selK<0?'':bn(Math.round(sum));mch.innerHTML=mgrid()};
   $('#fPay').onsubmit=async e=>{e.preventDefault();const F=new FormData(e.target);const amount=parseNum(F.get('amount'));if(!(amount>0))return toast('সঠিক টাকার পরিমাণ লিখুন');
     if(amount>100000&&!(await ask('টাকার পরিমাণ '+money(amount)+'। ঠিক আছে তো?','হ্যাঁ, ঠিক আছে')))return;
     S.settings.rseq=(S.settings.rseq||0)+1;const p={id:uid(),sid,amount,date:F.get('date')||todayISO(),note:F.get('note').trim(),rno:S.settings.rseq,ts:Date.now()};
@@ -539,7 +554,7 @@ function vSettings(){
   h+='<h2>অন্যান্য</h2><div class="list"><button class="it" data-act="cal"><span class="tx"><span class="t1" style="display:block">হিজরি ক্যালেন্ডার</span><span class="t2" style="display:block">ইংরেজি ও আরবি মাসের তারিখ একসাথে</span></span></button><button class="it" data-act="trash"><span class="tx"><span class="t1" style="display:block">মুছে ফেলা তালিকা</span><span class="t2" style="display:block">'+bn(trash)+'টি — এখান থেকে ফেরত আনা যায়</span></span></button><button class="it" data-act="logs"><span class="tx"><span class="t1" style="display:block">পরিবর্তনের রেকর্ড</span><span class="t2" style="display:block">কখন কী লেখা বা বদলানো হয়েছে</span></span></button></div>';
   const sc=sampleCount();if(sc.st||sc.en)h+='<h2>নমুনা তথ্য</h2><div class="card"><div class="hint" style="margin:0 0 10px">পরীক্ষার জন্য যোগ করা '+bn(sc.st)+' জন নমুনা ছাত্র আর '+bn(sc.en)+'টি নমুনা আয়-ব্যয় খাতায় আছে।</div><button class="btn full" data-act="rmSample">নমুনা তথ্য মুছে ফেলুন</button></div>';
   h+='<div class="btns"><button class="btn sec full" style="color:var(--red)" data-act="resetAll">সব হিসাব মুছে নতুন করে শুরু</button></div>';
-  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.৮'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
+  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.১০'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
   return h+'</main>';
 }
 
