@@ -1,5 +1,5 @@
 // মাদ্রাসা হিসাব — অফলাইন সহায়ক (Service Worker)
-const V = 'madrasa-hisab-v9';
+const V = 'madrasa-hisab-v10';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -24,11 +24,11 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
-  // অ্যাপের ফাইল: নেট থাকলে নতুনটা, না থাকলে জমা রাখা কপি
-  e.respondWith(
-    fetch(req, { cache: 'no-cache' }).then(res => {
-      if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(req, cp)); }
-      return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
-  );
+  // অ্যাপের ফাইল: জমা রাখা কপি থেকে সঙ্গে সঙ্গে খুলবে, নতুনটা পেছনে এনে রাখবে (পরের বার থেকে চলবে)
+  e.respondWith(caches.open(V).then(async c => {
+    const hit = (await c.match(req)) || (req.mode === 'navigate' ? await c.match('./index.html') : null);
+    const net = fetch(req, { cache: 'no-cache' }).then(res => { if (res.ok) c.put(req, res.clone()); return res; });
+    if (hit) { net.catch(() => {}); return hit; }
+    return net.catch(() => new Response('', { status: 504 }));
+  }));
 });
