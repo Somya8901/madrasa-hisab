@@ -125,6 +125,7 @@ textarea.inp{height:auto;min-height:110px;padding:10px 12px;line-height:1.5}
 .st-paid{background:var(--grnbg);color:var(--grn)}.st-part{background:var(--ambbg);color:var(--amb)}.st-due{background:var(--redbg);color:var(--red)}.st-free{background:var(--blubg);color:var(--blu)}.st-none{background:var(--bg);color:var(--mut)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
+.msel{width:100%;display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:18px;font-weight:600;min-height:52px;margin-bottom:10px;background:var(--card);color:var(--ink)}.msel.open{border-color:var(--g2)}
 .yrbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.yrbar b{font-size:18px}.yrbar button{width:44px;height:44px;border:1.5px solid var(--line);border-radius:10px;font-size:22px;line-height:1}
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.mgrid button{border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;font-size:15px;line-height:1.3;text-align:center;min-height:52px}.mgrid button small{display:block;font-size:12px;color:var(--mut)}
 .mgrid button.on{border-color:var(--g2);background:var(--grnbg);color:var(--grn);font-weight:700}.mgrid button.paid{background:var(--grnbg);color:var(--grn);opacity:.65}.mgrid button:disabled{opacity:.3}
@@ -451,23 +452,26 @@ function payForm(sid){
   for(const m of mRange(s.start,lim)){const x=a.months.find(z=>z.m===m);const c=x?x.c:chargeAt(s,m),p=x?x.paid:0;if(c-p>0.001)opts.push({m,left:c-p});if(opts.length>=18)break}
   let h='<h3>বেতন নিন — '+esc(s.name)+'</h3><div class="hint" style="margin-top:-8px">রোল '+bn(s.roll)+' · '+esc(s.cls)+' · '+(a.due>0.5?'<b style="color:var(--red)">বকেয়া '+money(a.due)+'</b>':'বকেয়া নেই')+'</div>';
   const optMap={};opts.forEach((o,i)=>optMap[o.m]=Object.assign({i},o));
-  let yr=+(opts.length?opts[0].m:curM()).slice(0,4),selK=-1;
+  let yr=+(opts.length?opts[0].m:curM()).slice(0,4),selK=-1,mOpen=false;
   const mgrid=()=>{let g='<div class="yrbar"><button type="button" data-y="-1" aria-label="আগের বছর">‹</button><b>'+bn(yr)+'</b><button type="button" data-y="1" aria-label="পরের বছর">›</button></div><div class="mgrid">';
     for(let k=0;k<12;k++){const m=yr+'-'+pad2(k+1),o=optMap[m],inR=m>=s.start&&m<=lim;let c='',sub='',d='';
       if(!inR)d=' disabled';else if(!o){c='paid';sub='<small>✓ শোধ</small>'}else{sub='<small>'+money(o.left)+'</small>';if(o.i<=selK)c='on'}
       g+='<button type="button" class="'+c+'" data-m="'+m+'"'+d+'>'+MN[k]+sub+'</button>'}
     return g+'</div>'};
-  if(opts.length)h+='<div style="font-size:14px;color:var(--mut);margin-bottom:6px">কোন মাস পর্যন্ত দিচ্ছে? মাসে চাপুন (পুরনো মাস আগে শোধ হয়)</div><div id="mch">'+mgrid()+'</div>';
+  const mrender=()=>{const lbl=selK<0?'মাস বাছুন':(selK>0?mLabel(opts[0].m)+' থেকে '+mLabel(opts[selK].m):mLabel(opts[0].m));
+    return '<button type="button" class="msel'+(mOpen?' open':'')+'" data-tg="1"><span>'+lbl+'</span><span>'+(mOpen?'▴':'▾')+'</span></button>'+(mOpen?mgrid():'')};
+  if(opts.length)h+='<div style="font-size:14px;color:var(--mut);margin-bottom:6px">কোন মাস পর্যন্ত দিচ্ছে? নিচের ঘরে চেপে মাস বাছুন (পুরনো মাস আগে শোধ হয়)</div><div id="mch">'+mrender()+'</div>';
   else if(s.lillah)h+='<div class="warn">এই ছাত্র লিল্লাহ। চাইলে তবুও টাকা জমা নিতে পারেন।</div>';
-  h+='<form id="fPay"><div class="r2"><label class="f"><span>টাকার পরিমাণ (৳) *</span><input class="inp" name="amount" id="pAmt" inputmode="numeric" required style="font-size:20px;font-weight:700"></label><label class="f"><span>তারিখ</span><input class="inp" type="date" name="date" value="'+todayISO()+'"></label></div>'+
+  h+='<form id="fPay"><div class="r2"><label class="f"><span>টাকার পরিমাণ (৳) *</span><input class="inp" name="amount" id="pAmt" inputmode="numeric" required style="font-size:20px;font-weight:700"></label><label class="f"><span>টাকা নেওয়ার তারিখ</span><input class="inp" type="date" name="date" value="'+todayISO()+'"></label></div>'+
   '<label class="f"><span>মন্তব্য (ঐচ্ছিক)</span><input class="inp" name="note" placeholder="যেমন: বাবা নিজে দিয়ে গেছেন"></label>'+
   '<div class="btns"><button type="button" class="btn sec" data-act="closeSheet">বাতিল</button><button class="btn">জমা নিন</button></div></form>';
   openSheet(h);
   const mch=$('#mch');if(mch)mch.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-    if(b.dataset.y){yr+=+b.dataset.y;mch.innerHTML=mgrid();return}
+    if(b.dataset.tg){mOpen=!mOpen;mch.innerHTML=mrender();return}
+    if(b.dataset.y){yr+=+b.dataset.y;mch.innerHTML=mrender();return}
     const o=optMap[b.dataset.m];if(!o){toast('এই মাসের বেতন শোধ আছে');return}
     selK=(selK===o.i)?o.i-1:o.i;let sum=0;for(let i=0;i<=selK;i++)sum+=opts[i].left;
-    $('#pAmt').value=selK<0?'':bn(Math.round(sum));mch.innerHTML=mgrid()};
+    $('#pAmt').value=selK<0?'':bn(Math.round(sum));mOpen=false;mch.innerHTML=mrender()};
   $('#fPay').onsubmit=async e=>{e.preventDefault();const F=new FormData(e.target);const amount=parseNum(F.get('amount'));if(!(amount>0))return toast('সঠিক টাকার পরিমাণ লিখুন');
     if(amount>100000&&!(await ask('টাকার পরিমাণ '+money(amount)+'। ঠিক আছে তো?','হ্যাঁ, ঠিক আছে')))return;
     S.settings.rseq=(S.settings.rseq||0)+1;const p={id:uid(),sid,amount,date:F.get('date')||todayISO(),note:F.get('note').trim(),rno:S.settings.rseq,ts:Date.now()};
@@ -554,7 +558,7 @@ function vSettings(){
   h+='<h2>অন্যান্য</h2><div class="list"><button class="it" data-act="cal"><span class="tx"><span class="t1" style="display:block">হিজরি ক্যালেন্ডার</span><span class="t2" style="display:block">ইংরেজি ও আরবি মাসের তারিখ একসাথে</span></span></button><button class="it" data-act="trash"><span class="tx"><span class="t1" style="display:block">মুছে ফেলা তালিকা</span><span class="t2" style="display:block">'+bn(trash)+'টি — এখান থেকে ফেরত আনা যায়</span></span></button><button class="it" data-act="logs"><span class="tx"><span class="t1" style="display:block">পরিবর্তনের রেকর্ড</span><span class="t2" style="display:block">কখন কী লেখা বা বদলানো হয়েছে</span></span></button></div>';
   const sc=sampleCount();if(sc.st||sc.en)h+='<h2>নমুনা তথ্য</h2><div class="card"><div class="hint" style="margin:0 0 10px">পরীক্ষার জন্য যোগ করা '+bn(sc.st)+' জন নমুনা ছাত্র আর '+bn(sc.en)+'টি নমুনা আয়-ব্যয় খাতায় আছে।</div><button class="btn full" data-act="rmSample">নমুনা তথ্য মুছে ফেলুন</button></div>';
   h+='<div class="btns"><button class="btn sec full" style="color:var(--red)" data-act="resetAll">সব হিসাব মুছে নতুন করে শুরু</button></div>';
-  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.১০'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
+  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.১১'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
   return h+'</main>';
 }
 
