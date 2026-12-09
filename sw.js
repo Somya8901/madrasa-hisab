@@ -1,5 +1,5 @@
 // মাদ্রাসা হিসাব — অফলাইন সহায়ক (Service Worker)
-const V = 'madrasa-hisab-v13';
+const V = 'madrasa-hisab-v14';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

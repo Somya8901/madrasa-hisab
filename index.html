@@ -126,6 +126,7 @@ textarea.inp{height:auto;min-height:110px;padding:10px 12px;line-height:1.5}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
 .msel{width:100%;display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:18px;font-weight:600;min-height:52px;margin-bottom:10px;background:var(--card);color:var(--ink)}.msel.open{border-color:var(--g2)}
+.quick{margin:12px 0}.qrow{display:flex;gap:8px;align-items:center}.qrow .inp{flex:1;min-width:0}.qrow .qm{width:48px;height:48px;border:1.5px solid var(--line);border-radius:12px;font-size:20px;flex:none}.qrow .qm.on{background:var(--redbg)}.qrow .qg{flex:none;padding:0 16px;min-height:48px}
 .yrbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.yrbar b{font-size:18px}.yrbar button{width:44px;height:44px;border:1.5px solid var(--line);border-radius:10px;font-size:22px;line-height:1}
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.mgrid button{border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;font-size:15px;line-height:1.3;text-align:center;min-height:52px}.mgrid button small{display:block;font-size:12px;color:var(--mut)}
 .mgrid button.on{border-color:var(--g2);background:var(--grnbg);color:var(--grn);font-weight:700}.mgrid button.paid{background:var(--grnbg);color:var(--grn);opacity:.65}.mgrid button:disabled{opacity:.3}
@@ -352,6 +353,7 @@ function vHome(){
   {const sc=sampleCount();if(sc.st||sc.en)h+='<button class="warn" style="width:100%;text-align:start" data-act="rmSample"><span>খাতায় নমুনা (পরীক্ষার) তথ্য আছে। <b>এখানে চাপুন, মুছে ফেলুন</b>, তারপর আসল ছাত্র যোগ করুন।</span></button>'}
   const lb=S.settings.lastBackup;if(studs.length&&(!lb||Date.now()-lb>7*864e5))h+='<button class="warn" style="width:100%;text-align:start" data-act="backupDrive"><span>এক সপ্তাহ ব্যাকআপ নেওয়া হয়নি। <b>এখানে চেপে Google Drive-এ পাঠান</b>, যাতে ফোন হারালেও হিসাব থাকে।</span></button>';
   h+='<div class="hero pat"><div class="lbl">ক্যাশে আছে (মোট আয় − মোট ব্যয়)</div><div class="big">'+money(cash())+'</div><div class="row"><span>ছাত্র '+bn(studs.filter(s=>!s.end||s.end>=curM()).length)+' জন</span><span>মোট বকেয়া '+money(allDue)+'</span>'+syncChip()+'</div></div>';
+  h+=quickBox();
   {const td=todayISO();h+='<div class="today"><div class="tx"><div class="t1">'+wday(td)+', '+dLabel(td)+'</div><div class="t2">'+hLabel(td)+'</div></div><button class="ib" data-act="cal" aria-label="ক্যালেন্ডার"><svg class="i"><use href="#i-cal"/></svg></button></div>'}
   h+=mbar(selM,'selM');
   h+='<div class="grid2"><div class="stat gr"><div class="l">এ মাসের মোট আয়</div><div class="v">'+money(t.inc)+'</div></div><div class="stat r"><div class="l">এ মাসের ব্যয়</div><div class="v">'+money(t.out)+'</div></div>'+
@@ -558,7 +560,7 @@ function vSettings(){
   h+='<h2>অন্যান্য</h2><div class="list"><button class="it" data-act="cal"><span class="tx"><span class="t1" style="display:block">হিজরি ক্যালেন্ডার</span><span class="t2" style="display:block">ইংরেজি ও আরবি মাসের তারিখ একসাথে</span></span></button><button class="it" data-act="trash"><span class="tx"><span class="t1" style="display:block">মুছে ফেলা তালিকা</span><span class="t2" style="display:block">'+bn(trash)+'টি — এখান থেকে ফেরত আনা যায়</span></span></button><button class="it" data-act="logs"><span class="tx"><span class="t1" style="display:block">পরিবর্তনের রেকর্ড</span><span class="t2" style="display:block">কখন কী লেখা বা বদলানো হয়েছে</span></span></button></div>';
   const sc=sampleCount();if(sc.st||sc.en)h+='<h2>নমুনা তথ্য</h2><div class="card"><div class="hint" style="margin:0 0 10px">পরীক্ষার জন্য যোগ করা '+bn(sc.st)+' জন নমুনা ছাত্র আর '+bn(sc.en)+'টি নমুনা আয়-ব্যয় খাতায় আছে।</div><button class="btn full" data-act="rmSample">নমুনা তথ্য মুছে ফেলুন</button></div>';
   h+='<div class="btns"><button class="btn sec full" style="color:var(--red)" data-act="resetAll">সব হিসাব মুছে নতুন করে শুরু</button></div>';
-  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.১১'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
+  h+='<div class="hint" style="text-align:center;margin-top:18px">মাদ্রাসা হিসাব · সংস্করণ ১.১২'+(memOnly?' · <b style="color:var(--red)">সংরক্ষণ কাজ করছে না</b>':'')+'</div>';
   return h+'</main>';
 }
 
@@ -783,6 +785,9 @@ document.addEventListener('click',async e=>{
     case 'openStu':openPage(()=>vStuPage(id));break;
     case 'stuYear':stuYear[id]=String(+(stuYear[id]||curM().slice(0,4))+ +a.dataset.k);refreshPage();break;
     case 'payFor':payForm(id);break;
+    case 'qMic':qMic();break;
+    case 'qPick':{if(QP&&QP.cands){const x=QP.cands[+a.dataset.i];QP.cands=[x];const r=QP;QP=null;qDo(r)}break}
+    case 'qPayOk':qPayOk();break;
     case 'goCollect':tab='collect';render();setTimeout(()=>{const q=$('#colQ');q&&q.focus()},50);break;
     case 'addEntry':entryForm(a.dataset.t);break;
     case 'editEntry':entryForm(null,id);break;
@@ -831,6 +836,138 @@ document.addEventListener('input',e=>{
   if(e.target.id==='colQ'){colQ=e.target.value;$('#colList').innerHTML=colListHTML(liveStu().filter(s=>stuMatch(s,colQ)).sort((a,b)=>(acct(b).due>0.5)-(acct(a).due>0.5)||a.roll-b.roll))}
 });
 
+/* ============ দ্রুত লিখুন (বাংলা কমান্ড) ============ */
+const nuk=s=>String(s||'').normalize('NFD').replace(/়/g,'').replace(/[‌‍]/g,'');
+const fold=s=>nuk(s).toLowerCase().replace(/[০-৯]/g,d=>BN.indexOf(d)).replace(/ী/g,'ি').replace(/ূ/g,'ু').replace(/[শষ]/g,'স').replace(/ণ/g,'ন').replace(/ৎ/g,'ত').replace(/ঁ/g,'');
+const nfold=s=>fold(s).replace(/য/g,'জ');
+const toksOf=s=>String(s).split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+const FW=a=>a.map(fold);
+const Q_PAY=FW(['দিয়েছ','দিল','দিলো','দিছ','দিসে','দিয়েসে','জমা','নিলাম','নিলেম','পেলাম','পেয়েছ','পরিশোধ','দিয়ে']);
+const Q_NEG=FW(['দেয়নি','দেয়না','দেননি','দেইনি','দিইনি','দেয়নাই','দেইনাই','নাই','নেই','দেয়']);
+const Q_DUE=FW(['বাকি','বাকী','বকেয়া','বকেয়']);
+const Q_LIST=FW(['কারা','কয়জন','কতজন','তালিকা','সবাই','সকল']);
+const Q_EXP=FW(['ব্যয়','খরচ','কিনলাম','কিনেছি','বিল']);
+const Q_INC=FW(['আয়','দান','চাঁদা','যাকাত','সদকা','ফিতরা','অনুদান']);
+const Q_TOT=FW(['আদায়','মোট','ক্যাশ','উদ্বৃত্ত','হিসাব']);
+const Q_STOP=FW(['সে','টাকা','টাকার','টাকায়','মাসে','মাসের','মাস','এই','আজ','আজকে','কত','কে','কি','কী','কিছু','ছাত্র','ছাত্রের','আমি','ও','এর','জন','তার','নাম','নং','নম্বর','নাম্বার','রোল','হলো','হয়েছে','করো','করুন','দেখাও','দেখান','বলো','কোন','কোনো','জামাত','শ্রেণী','শ্রেণীর','ক্লাস','বিভাগে','বিভাগ','পড়ে','থেকে','জন্য','গত','আগের','চলতি','পরের','আসছে','এ','যে','যেমন','হ','না','তো','টা','টি','খানা']);
+const Q_COMMON=FW(['মো','মোহাম্মদ','মুহাম্মদ','মোহাম্মাদ','মুহাম্মাদ','মুহাম্মদ','আব্দুল','আবদুল','আব্দুর','আবদুর','মাওলানা','হাফেজ','হাফিজ','কারী','কাজী','আবু','আল','বিন','ইবনে']);
+const Q_NW=[['এক',1],['দুই',2],['তিন',3],['চার',4],['পাঁচ',5],['ছয়',6],['সাত',7],['আট',8],['নয়',9],['দশ',10],['এগারো',11],['বারো',12],['পনেরো',15],['বিশ',20],['ত্রিশ',30],['চল্লিশ',40],['পঞ্চাশ',50],['ষাট',60],['সত্তর',70],['আশি',80],['নব্বই',90],['দেড়',1.5],['আড়াই',2.5]].map(x=>[fold(x[0]),x[1]]);
+const Q_MUL=[['হাজার',1000],['শো',100],['শত',100],['শ',100]].map(x=>[fold(x[0]),x[1]]);
+const qHas=(T,L)=>T.some(t=>L.some(w=>t===w||(w.length>=3&&t.startsWith(w))));
+function qNums(f){ // সংখ্যা-শব্দ ও কমা ঠিক করা
+  f=f.replace(/(\d),(\d{3})/g,'$1$2');
+  const mulRe=Q_MUL.map(x=>x[0]).join('|');
+  f=f.replace(new RegExp('(\\d+(?:\\.\\d+)?)\\s*('+mulRe+')(?![\\p{L}\\p{M}])','gu'),(a,n,m)=>' '+(+n*Q_MUL.find(x=>x[0]===m)[1])+' ');
+  for(const [w,v] of Q_NW){f=f.replace(new RegExp(w+'\\s*('+mulRe+')(?![\\p{L}\\p{M}])','gu'),(a,m)=>' '+(v*Q_MUL.find(x=>x[0]===m)[1])+' ')}
+  return f}
+function qMonthOf(T){const cy=+curM().slice(0,4),cm=+curM().slice(5);
+  for(let i=0;i<T.length;i++)for(let k=0;k<12;k++){const n=fold(MN[k]);if(T[i]===n||(n.length>3&&T[i].startsWith(n))){
+    let y=null;if(/^20\d\d$/.test(T[i+1]||''))y=T[i+1];
+    if(!y){let best=null;for(const yy of [cy-1,cy,cy+1]){const d=yy*12+k-(cy*12+cm-1);if(d>=-10&&d<=2&&(best===null||Math.abs(d)<Math.abs(best.d)))best={y:yy,d}}y=best.y}
+    return {m:y+'-'+pad2(k+1),i,used:[i,y&&/^20\d\d$/.test(T[i+1]||'')?i+1:-1]}}}
+  const j=T.join(' ');
+  if(/(এই|চলতি|এ) ?মাস/.test(j.replace(/\s+/g,' ').replace(fold('এই'),'এই'))||j.includes(fold('এই মাস'))||j.includes(fold('চলতি মাস')))return {m:curM(),used:[]};
+  if(j.includes(fold('গত মাস'))||j.includes(fold('আগের মাস')))return {m:addM(curM(),-1),used:[]};
+  if(j.includes(fold('পরের মাস'))||j.includes(fold('আসছে মাস')))return {m:addM(curM(),1),used:[]};
+  return null}
+function qParse(text){
+  const raw=String(text||'').trim();const f=qNums(fold(raw));const T=toksOf(f);const used=new Set();
+  const out={raw,kind:'help',month:null,amount:null,roll:null,cands:[],cls:null,today:/(^|\s)আজ/.test(f)};
+  // রোল
+  for(let i=0;i<T.length;i++)if(T[i]===fold('রোল')){let j=i+1;while(T[j]&&FW(['নং','নম্বর','নাম্বার']).includes(T[j]))j++;if(/^\d+$/.test(T[j]||'')){out.roll=+T[j];used.add(i);used.add(j)}}
+  // মাস
+  const mo=qMonthOf(T);if(mo){out.month=mo.m;if(mo.i!==undefined)mo.used.forEach(i=>i>=0&&used.add(i))}
+  // টাকা
+  for(let i=0;i<T.length;i++)if(!used.has(i)&&/^\d+(\.\d+)?$/.test(T[i])){out.amount=+T[i];used.add(i);break}
+  // জামাত
+  const cl=S.settings.classes||[];let hit=cl.filter(c=>f.includes(fold(c))).sort((a,b)=>b.length-a.length)[0];
+  if(!hit){const firsts={};cl.forEach(c=>{const t=toksOf(fold(c))[0];(firsts[t]=firsts[t]||[]).push(c)});for(const t of T){if(firsts[t]&&firsts[t].length===1&&t.length>2){hit=firsts[t][0];break}}}
+  if(hit){out.cls=hit;toksOf(fold(hit)).forEach(ct=>T.forEach((t,i)=>{if(t===ct||(ct.length>2&&t.startsWith(ct)))used.add(i)}))}
+  // শব্দ শ্রেণি
+  const free=T.filter((t,i)=>!used.has(i));
+  const neg=qHas(T,Q_NEG)&&!qHas(T,Q_PAY.filter(x=>x!==fold('দিয়ে')));
+  const pay=qHas(T,Q_PAY.filter(x=>x!==fold('দিয়ে')));
+  const due=qHas(T,Q_DUE),list=qHas(T,Q_LIST)||/কে ?কে/.test(f.replace(/\s+/g,' '))||f.includes(fold('কে কে')),exp=qHas(T,Q_EXP),inc=qHas(T,Q_INC),tot=qHas(T,Q_TOT);
+  out.flags={neg,pay,due,list,exp,inc,tot};
+  // ছাত্র খোঁজা
+  const stop=new Set([...Q_STOP,...Q_PAY,...Q_NEG,...Q_DUE,...Q_LIST,...Q_EXP,...Q_INC,...Q_TOT]);
+  const qt=free.map(nfold).filter(t=>t.length>1&&!/^\d/.test(t)&&![...stop].some(w=>nfold(w)===t));
+  const common=new Set(Q_COMMON.map(nfold));
+  let pool=liveStu();if(out.cls)pool=pool.filter(s=>s.cls===out.cls);
+  if(out.roll!=null)pool=pool.filter(s=>+s.roll===out.roll);
+  const scored=pool.map(s=>{const nt=toksOf(nfold(s.name));let sc=0;
+    for(const q of qt){for(const n of nt){if(n===q||(q.length>=3&&n.startsWith(q))||(n.length>=3&&q.startsWith(n))){sc+=common.has(n)?0.2:1;break}}}
+    return {s,sc}}).filter(x=>x.sc>0||(out.roll!=null&&!qt.length));
+  if(scored.length){const mx=Math.max(...scored.map(x=>x.sc));out.cands=scored.filter(x=>x.sc===mx).map(x=>x.s);if(mx<0.9&&out.roll==null)out.cands=[]}
+  // সিদ্ধান্ত
+  if(out.cands.length){
+    if(due||neg||(!out.amount&&!pay)||(!out.amount&&!out.month))out.kind='sdue';
+    if(out.amount||(pay&&!neg&&!due))out.kind='pay';
+    if((neg||due)&&!out.amount)out.kind='sdue';
+    return out}
+  if(out.amount&&exp){out.kind='exp';return out}
+  if(out.amount&&(inc||!pay)&&!tot&&!due&&!neg){out.kind=inc?'inc':'help';if(!inc)out.kind='help';return out}
+  if(list||neg||due||(out.month&&pay)){out.kind='list';out.mode=(pay&&!neg&&!due)?'paid':'unpaid';return out}
+  if(tot||inc||exp||/আজ/.test(f)){out.kind='tot';return out}
+  return out}
+function qCat(cats,text){const f=toksOf(fold(text));const cp=(a,b)=>{let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return i};
+  let best=null,bs=0;for(const c of cats){const ct=toksOf(fold(c)).filter(t=>t.length>2&&t!==fold('অন্যান্য'));let sc=0;for(const t of ct)if(f.some(w=>cp(w,t)>=4||w===t))sc++;if(sc>bs){bs=sc;best=c}}
+  return best||cats[cats.length-1]}
+let QP=null;
+function qInfo(title,body){openSheet('<h3>'+esc(title)+'</h3>'+(body?'<div class="hint" style="margin-top:-4px">'+body+'</div>':'')+'<div class="btns"><button class="btn" data-act="closeSheet">ঠিক আছে</button></div>')}
+const QHELP='<b>যেভাবে লিখবেন বা বলবেন:</b><br>• জাকারিয়া ডিসেম্বর ৩০০ দিয়েছে<br>• জাকারিয়ার কত বাকি<br>• ডিসেম্বরে কে কে দেয়নি<br>• ডিসেম্বরে কে কে দিয়েছে<br>• নাজেরার রোল ২ ৩০০ দিল<br>• বিদ্যুৎ বিল ১৮০০ ব্যয়<br>• মাসিক দান ৫০০০ আয়<br>• আজ কত আদায় হলো<br>• এই মাসে মোট ব্যয়';
+function qRun(text){text=String(text||'').trim();if(!text)return toast('কিছু লিখুন বা বলুন');const r=qParse(text);qDo(r)}
+function qDo(r){
+  if(r.kind==='pay'||r.kind==='sdue'){
+    if(!r.cands.length)return qInfo('ছাত্র খুঁজে পাইনি','"'+esc(r.raw)+'"<br>নাম বা রোল আরেকবার লিখুন।<br><br>'+QHELP);
+    if(r.cands.length>1){QP=r;const ls=r.cands.slice(0,8);openSheet('<h3>কোন ছাত্র?</h3><div class="hint" style="margin-top:-4px">একই নামে একাধিক ছাত্র পাওয়া গেছে, চাপুন:</div><div class="list">'+ls.map((s,i)=>'<button class="it" data-act="qPick" data-i="'+i+'"><span class="av" style="background:var(--grnbg);color:var(--grn)">'+bn(s.roll)+'</span><span class="tx"><span class="t1" style="display:block">'+esc(s.name)+'</span><span class="t2" style="display:block">'+esc(s.cls)+(s.father?' · পিতা: '+esc(s.father):'')+'</span></span></button>').join('')+'</div>');return}
+    return r.kind==='pay'?qPayCard(r):qStuCard(r)}
+  if(r.kind==='list')return qList(r);
+  if(r.kind==='tot')return qTot(r);
+  if(r.kind==='exp'||r.kind==='inc'){const type=r.kind==='exp'?'out':'in';entryForm(type);const F=$('#fEnt');if(F){F.elements.cat.value=qCat(type==='out'?S.settings.outCats:S.settings.inCats,r.raw);F.elements.amount.value=bn(r.amount)}return}
+  qInfo('বুঝতে পারিনি','"'+esc(r.raw)+'"<br><br>'+QHELP)}
+function qUnpaid(s){const a=acct(s),lim=s.end||addM(curM(),6),o=[];for(const m of mRange(s.start,lim)){const x=a.months.find(z=>z.m===m);const c=x?x.c:chargeAt(s,m),p=x?x.paid:0;if(c-p>0.001)o.push({m,left:c-p})}return o}
+function qPayCard(r){const s=r.cands[0];let amt=r.amount;const up=qUnpaid(s);
+  if(!amt){if(!r.month)return qInfo('টাকার পরিমাণ লিখুন','যেমন: <b>'+esc(s.name)+' ৩০০ দিয়েছে</b>');
+    const sel=up.filter(o=>o.m<=r.month);if(!sel.length)return qInfo(esc(s.name),mLabel(r.month)+'-এর বেতন আগেই শোধ আছে।');amt=Math.round(sel.reduce((a,o)=>a+o.left,0))}
+  if(!(amt>0))return qInfo('টাকার পরিমাণ ঠিক নেই');
+  const before=acct(s).due;ver++;const tmp={id:'qtmp',sid:s.id,amount:amt,date:todayISO(),ts:Date.now()};S.payments.push(tmp);let after,cover;try{after=acct(s).due;cover=coverText('qtmp',s.id)}finally{S.payments.pop();ver++}
+  QP={s,amt};
+  openSheet('<h3>বেতন জমা নেবেন?</h3><div class="card"><div class="kv"><span>ছাত্র</span><b style="white-space:normal;text-align:end">'+esc(s.name)+'</b></div><div class="kv"><span>রোল ও জামাত</span><b>'+bn(s.roll)+' · '+esc(s.cls)+'</b></div><div class="kv"><span>যে মাসের</span><b style="white-space:normal;text-align:end">'+esc(cover||'—')+'</b></div><div class="kv"><span>এখন বকেয়া</span><b class="out">'+money(Math.max(0,before))+'</b></div><div class="kv"><span>জমার পরে বকেয়া</span><b class="'+(after>0.5?'out':'in')+'">'+money(Math.max(0,after))+'</b></div><div style="font-size:28px;font-weight:700;text-align:center;margin-top:10px;color:var(--grn)">'+money(amt)+'</div></div>'+(r.month?'<div class="hint">আপনি '+mLabel(r.month)+' বলেছেন। টাকা সবসময় সবচেয়ে পুরনো বকেয়া মাস থেকে আগে শোধ হয়।</div>':'')+(amt>100000?'<div class="warn">টাকার পরিমাণ অনেক বেশি, ঠিক আছে কিনা দেখুন।</div>':'')+'<div class="btns"><button class="btn sec" data-act="closeSheet">বাতিল</button><button class="btn" data-act="qPayOk">✓ নিশ্চিত, জমা নিন</button></div>')}
+function qPayOk(){if(!QP||!QP.s)return;const {s,amt}=QP;QP=null;S.settings.rseq=(S.settings.rseq||0)+1;
+  const p={id:uid(),sid:s.id,amount:amt,date:todayISO(),note:'দ্রুত লিখুন',rno:S.settings.rseq,ts:Date.now()};S.payments.push(p);log('বেতন জমা: '+s.name+' '+money(amt)+' (রসিদ '+bn(p.rno)+')');save();closeSheet();render();refreshPage();setTimeout(()=>showRcpt(p.id),260)}
+function qStuCard(r){const s=r.cands[0],a=acct(s);let body='';
+  if(s.lillah)body+='<div class="kv"><span>অবস্থা</span><b>লিল্লাহ (বেতন নেই)</b></div>';
+  if(r.month){const x=a.months.find(z=>z.m===r.month);if(!x||x.c<=0)body+='<div class="kv"><span>'+mLabel(r.month)+'</span><b>বেতন ধরা নেই</b></div>';
+    else{const left=Math.max(0,x.c-x.paid);body+='<div class="kv"><span>'+mLabel(r.month)+'-এর বেতন</span><b>'+money(x.c)+'</b></div><div class="kv"><span>দিয়েছে</span><b class="in">'+money(x.paid)+'</b></div><div class="kv"><span>বাকি</span><b class="'+(left>0.5?'out':'in')+'">'+(left>0.5?money(left):'✓ পরিশোধ')+'</b></div>'}}
+  const up=qUnpaid(s).filter(o=>o.m<=curM());
+  body+='<div class="kv"><span>মোট বকেয়া</span><b class="'+(a.due>0.5?'out':'in')+'">'+(a.due>0.5?money(a.due):'নেই')+'</b></div>';
+  if(up.length)body+='<div class="hint" style="margin:8px 0 0">বাকি মাস: '+up.slice(0,12).map(o=>MN[+o.m.slice(5)-1]+(o.m.slice(0,4)!==curM().slice(0,4)?' '+bn(o.m.slice(2,4)):'')+' ('+money(o.left)+')').join(', ')+'</div>';
+  openSheet('<h3>'+esc(s.name)+'</h3><div class="hint" style="margin-top:-8px">রোল '+bn(s.roll)+' · '+esc(s.cls)+'</div><div class="card">'+body+'</div><div class="btns"><button class="btn sec" data-act="closeSheet">বন্ধ</button><button class="btn" data-act="payFor" data-id="'+s.id+'">বেতন নিন</button></div>')}
+function qList(r){const m=r.month;const studs=liveStu().filter(s=>!r.cls||s.cls===r.cls);let rows=[],pc=0,pt=0,ac=0,at=0,dc=0,dt=0;
+  if(m){for(const s of studs){if(!activeIn(s,m)||s.lillah||chargeAt(s,m)<=0)continue;const x=acct(s).months.find(z=>z.m===m);const c=x?x.c:chargeAt(s,m),p=x?x.paid:0,left=Math.max(0,c-p);
+      const st=left<=0.5?'paid':p>0.5?'part':'due';if(st==='paid'){pc++;pt+=p}else if(st==='part'){ac++;at+=p;dt+=left;dc++}else{dc++;dt+=left}
+      rows.push({s,st,p,left})}
+    const show=rows.filter(x=>r.mode==='paid'?x.st==='paid'||x.st==='part':x.st!=='paid');
+    show.sort((a,b)=>b.left-a.left||a.s.roll-b.s.roll);
+    openSheet('<h3>'+mLabel(m)+(r.cls?' · '+esc(r.cls):'')+'</h3><div class="card"><div class="kv"><span>পুরো দিয়েছে</span><b class="in">'+bn(pc)+' জন · '+money(pt)+'</b></div><div class="kv"><span>আংশিক দিয়েছে</span><b>'+bn(ac)+' জন · '+money(at)+'</b></div><div class="kv"><span>বাকি আছে</span><b class="out">'+bn(dc)+' জন · '+money(dt)+'</b></div></div><h2>'+(r.mode==='paid'?'যারা দিয়েছে':'যারা দেয়নি / বাকি আছে')+' ('+bn(show.length)+' জন)</h2>'+(show.length?'<div class="list">'+show.map(x=>'<button class="it" data-act="payFor" data-id="'+x.s.id+'"><span class="av" style="background:'+(x.st==='paid'?'var(--grnbg);color:var(--grn)':'var(--redbg);color:var(--red)')+'">'+bn(x.s.roll)+'</span><span class="tx"><span class="t1" style="display:block">'+esc(x.s.name)+'</span><span class="t2" style="display:block">'+esc(x.s.cls)+(x.st==='part'?' · দিয়েছে '+money(x.p):x.st==='paid'?' · ✓ পরিশোধ':'')+'</span></span><span class="amt '+(x.left>0.5?'out':'in')+'">'+(x.left>0.5?'বাকি '+money(x.left):money(x.p))+'</span></button>').join('')+'</div>':'<div class="list"><div class="empty">কেউ নেই</div></div>')+'<div class="hint">টাকা পুরনো মাস থেকে আগে শোধ হয় ধরে এই তালিকা।</div><div class="btns"><button class="btn" data-act="closeSheet">বন্ধ</button></div>');return}
+  const list=studs.map(s=>({s,d:acct(s).due})).filter(x=>x.d>0.5).sort((a,b)=>b.d-a.d);const tot=list.reduce((a,x)=>a+x.d,0);
+  openSheet('<h3>মোট বকেয়া'+(r.cls?' · '+esc(r.cls):'')+'</h3><div class="card"><div class="kv"><span>বকেয়া আছে</span><b>'+bn(list.length)+' জন</b></div><div class="kv"><span>মোট টাকা</span><b class="out">'+money(tot)+'</b></div></div>'+(list.length?'<div class="list">'+list.slice(0,60).map(x=>'<button class="it" data-act="payFor" data-id="'+x.s.id+'"><span class="av" style="background:var(--redbg);color:var(--red)">'+bn(x.s.roll)+'</span><span class="tx"><span class="t1" style="display:block">'+esc(x.s.name)+'</span><span class="t2" style="display:block">'+esc(x.s.cls)+'</span></span><span class="amt out">'+money(x.d)+'</span></button>').join('')+'</div>':'<div class="list"><div class="empty">কারো বকেয়া নেই</div></div>')+'<div class="btns"><button class="btn" data-act="closeSheet">বন্ধ</button></div>')}
+function qTot(r){let h;
+  if(r.today&&!r.month){const td=todayISO();const fee=S.payments.filter(x=>!x.del&&x.date===td).reduce((a,x)=>a+x.amount,0);const ins=S.entries.filter(x=>!x.del&&x.date===td&&x.type==='in').reduce((a,x)=>a+x.amount,0),outs=S.entries.filter(x=>!x.del&&x.date===td&&x.type==='out').reduce((a,x)=>a+x.amount,0);
+    h='<h3>আজ, '+dLabel(td)+'</h3><div class="card"><div class="kv"><span>বেতন আদায়</span><b class="in">'+money(fee)+'</b></div><div class="kv"><span>অন্যান্য আয়</span><b class="in">'+money(ins)+'</b></div><div class="kv"><span>ব্যয়</span><b class="out">'+money(outs)+'</b></div></div>'}
+  else{const m=r.month||curM(),t=totals(m);h='<h3>'+mLabel(m)+'</h3><div class="card"><div class="kv"><span>বেতন আদায়</span><b class="in">'+money(t.fee)+'</b></div><div class="kv"><span>অন্যান্য আয়</span><b class="in">'+money(t.inO)+'</b></div><div class="kv"><span>মোট আয়</span><b class="in">'+money(t.inc)+'</b></div><div class="kv"><span>মোট ব্যয়</span><b class="out">'+money(t.out)+'</b></div><div class="kv"><span>'+(t.inc-t.out>=0?'উদ্বৃত্ত':'ঘাটতি')+'</span><b>'+money(Math.abs(t.inc-t.out))+'</b></div></div>'}
+  openSheet(h+'<div class="kv" style="padding:4px 2px"><span style="color:var(--mut)">এখন ক্যাশে আছে (সব মিলিয়ে)</span><b>'+money(cash())+'</b></div><div class="btns"><button class="btn" data-act="closeSheet">বন্ধ</button></div>')}
+function qMic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return toast('এই ফোনে অ্যাপের মাইক চলছে না — কিবোর্ডের 🎤 চাপুন');
+  if(!navigator.onLine)return toast('বলার জন্য নেট লাগবে');
+  try{const r=new SR();r.lang='bn-BD';r.interimResults=false;r.maxAlternatives=1;const b=$('[data-act=qMic]');if(b)b.classList.add('on');
+    r.onresult=e=>{const t=e.results[0][0].transcript;const i=$('#qIn');if(i)i.value=t;qRun(t)};
+    r.onerror=e=>{toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'মাইকের অনুমতি দেওয়া নেই — কিবোর্ডের 🎤 চাপুন':'শোনা যায়নি, আবার চেষ্টা করুন')};
+    r.onend=()=>{const b2=$('[data-act=qMic]');if(b2)b2.classList.remove('on')};r.start();toast('বলুন…')}catch(_){toast('মাইক চালু করা যায়নি — কিবোর্ডের 🎤 চাপুন')}}
+document.addEventListener('submit',e=>{if(e.target.id==='fQuick'){e.preventDefault();qRun($('#qIn').value)}});
+function quickBox(){return '<form id="fQuick" class="quick"><div class="qrow"><input id="qIn" class="inp" placeholder="লিখুন বা বলুন: জাকারিয়া ডিসেম্বর ৩০০ দিয়েছে" autocomplete="off" enterkeyhint="go"><button type="button" class="ib qm" data-act="qMic" aria-label="বলুন">🎤</button><button class="btn qg">যান</button></div><div class="hint" style="margin:6px 2px 0">যেমন: "জাকারিয়ার কত বাকি" · "ডিসেম্বরে কে কে দেয়নি" · "বিদ্যুৎ বিল ১৮০০ ব্যয়"</div></form>'}
+
 /* ============ শুরু ============ */
 (async()=>{
   await load();
@@ -842,7 +979,7 @@ document.addEventListener('input',e=>{
   if(S.sync.drive)preloadGis();
   render();
   if(!S.sec)showLock('welcome');else showLock('unlock');
-  window.__app={get S(){return S},save,driveConnect,driveRestore,driveRun,driveOff,openPage,vSettings,acct,totals,cash,mStatus,parseNum,money,addM,setPinForTest:async p=>{tmpName='পরীক্ষা মাদ্রাসা';lockMode='set1';pinBuf=p;await pinOk();pinBuf=p;await pinOk()}};
+  window.__app={get S(){return S},qParse,qRun,save,driveConnect,driveRestore,driveRun,driveOff,openPage,vSettings,acct,totals,cash,mStatus,parseNum,money,addM,setPinForTest:async p=>{tmpName='পরীক্ষা মাদ্রাসা';lockMode='set1';pinBuf=p;await pinOk();pinBuf=p;await pinOk()}};
 })();
 }
 </script>
